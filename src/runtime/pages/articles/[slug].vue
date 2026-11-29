@@ -94,16 +94,14 @@ useArticleSchema({
     v-if="article"
     :class="['article-container', { 'article-container--with-toc': hasDesktopToc }]"
   >
+    <PageBreadcrumbs :breadcrumbs />
+
     <div :class="['article-grid', { 'article-grid--with-toc': hasDesktopToc }]">
       <article class="article-main-col">
         <ArticleTitle
           :title="article.title"
           :description="article.description"
         >
-          <template #overline>
-            <PageBreadcrumbs :breadcrumbs />
-          </template>
-
           <div
             v-if="author || article.publishedAt || article.updatedAt"
             class="d-flex justify-space-between align-center mt-4"
