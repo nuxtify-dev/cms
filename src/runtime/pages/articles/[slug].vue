@@ -181,12 +181,12 @@ useArticleSchema({
 
 @media (min-width: 1280px) {
   .article-container--with-toc {
-    max-width: 1072px;
+    max-width: 1092px;
   }
 
   .article-grid--with-toc {
     grid-template-columns: minmax(0, 1fr) 220px;
-    gap: 40px;
+    gap: 60px;
   }
 }
 </style>

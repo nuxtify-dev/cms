@@ -287,13 +287,17 @@ useDocSchema({
 
 @media (min-width: 1280px) {
   .docs-grid--with-toc {
-    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-columns: minmax(0, 1fr) 240px;
     gap: 40px;
   }
 
   .docs-grid--with-sidebar.docs-grid--with-toc {
-    grid-template-columns: 240px minmax(0, 1fr) 220px;
+    grid-template-columns: 240px minmax(0, 1fr) 240px;
     gap: 40px;
+  }
+
+  .docs-toc-col {
+    padding-left: 20px;
   }
 }
 </style>
