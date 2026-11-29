@@ -1,19 +1,35 @@
 import type { ContentNavigationItem, PageCollections, SurroundOptions } from '@nuxt/content'
 import type { PublicCollectionChainablePromise } from '../types/content'
-import { queryCollectionItemSurroundings } from '#imports'
+import type { ModuleOptions } from '../types/module'
+import { shouldFilterScheduledCollection } from '../utils/scheduling'
+import type { UsePublicCollectionOptions } from './usePublicCollection'
+import { queryCollectionItemSurroundings, useAppConfig } from '#imports'
+
+export type UsePublicCollectionSurroundingsOptions<T extends keyof PageCollections> = SurroundOptions<keyof PageCollections[T]> & UsePublicCollectionOptions
 
 /**
  * Wrapper around `@nuxt/content`'s `queryCollectionItemSurroundings` that excludes draft items
- * outside development mode (`!import.meta.dev`).
+ * and future-dated scheduled items outside development mode (`!import.meta.dev`).
  */
 export function usePublicCollectionSurroundings<T extends keyof PageCollections>(
   collection: T,
   path: string,
-  opts?: SurroundOptions<keyof PageCollections[T]>,
+  opts?: UsePublicCollectionSurroundingsOptions<T>,
 ): PublicCollectionChainablePromise<T, ContentNavigationItem[]> {
-  const query = queryCollectionItemSurroundings(collection, path, opts)
+  const { filterScheduled, ...surroundOpts } = opts ?? {}
+  const query = queryCollectionItemSurroundings(collection, path, opts ? surroundOpts : undefined)
   if (!import.meta.dev) {
     query.where('draft' as keyof PageCollections[T], '=', false)
+
+    const scheduledCollections = (useAppConfig().nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+    if (shouldFilterScheduledCollection(String(collection), scheduledCollections, filterScheduled)) {
+      const nowIso = new Date().toISOString()
+      query.orWhere(group =>
+        group
+          .where('publishedAt', 'IS NULL')
+          .where('publishedAt', '<=', nowIso),
+      )
+    }
   }
   return query
 }

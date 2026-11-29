@@ -9,6 +9,7 @@ interface MockNuxtOptions {
   appConfig: {
     nuxtify?: {
       content?: {
+        scheduledCollections?: string[]
         articles?: { enabled?: boolean }
         notes?: { enabled?: boolean }
         topics?: { enabled?: boolean }
@@ -93,6 +94,7 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     expect(nuxt.options.appConfig.nuxtify?.content?.tags?.enabled).toBe(true)
     expect(nuxt.options.appConfig.nuxtify?.content?.docs?.enabled).toBe(true)
     expect(nuxt.options.appConfig.nuxtify?.content?.docs?.routePrefix).toBe('/docs')
+    expect(nuxt.options.appConfig.nuxtify?.content?.scheduledCollections).toEqual(['articles', 'notes', 'pages', 'docs'])
     expect((nuxt.options.appConfig.nuxtify?.content?.articles as { schemaType?: string } | undefined)?.schemaType).toBe('Article')
     expect((nuxt.options.appConfig.nuxtify?.content?.articles as { toc?: { enabled?: boolean, title?: string } } | undefined)?.toc).toEqual({
       enabled: true,
@@ -413,5 +415,34 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     afterParseHooks[0]?.({ collection: { name: 'docs' }, content: navMeta })
     expect(navMeta.sitemap).toBe(false)
     expect(navMeta.robots).toBe(false)
+  })
+
+  it('replaces default scheduledCollections without concatenating arrays and applies them in afterParse', async () => {
+    const { nuxt: emptyNuxt } = createMockNuxt({ dev: false })
+    await runModule({
+      content: {
+        scheduledCollections: [],
+      },
+    }, emptyNuxt as unknown as Nuxt)
+    expect(emptyNuxt.options.appConfig.nuxtify?.content?.scheduledCollections).toEqual([])
+
+    const { nuxt: customNuxt, afterParseHooks } = createMockNuxt({ dev: false })
+    await runModule({
+      content: {
+        scheduledCollections: ['articles', 'episodes'],
+      },
+    }, customNuxt as unknown as Nuxt)
+    expect(customNuxt.options.appConfig.nuxtify?.content?.scheduledCollections).toEqual(['articles', 'episodes'])
+
+    const futureEpisode: Record<string, unknown> = {
+      stem: 'episodes/future',
+      path: '/episodes/future',
+      publishedAt: '2099-01-01T12:00:00-05:00',
+      draft: false,
+    }
+    afterParseHooks[0]?.({ collection: { name: 'episodes' }, content: futureEpisode })
+    expect(futureEpisode.publishedAt).toBe('2099-01-01T17:00:00.000Z')
+    expect(futureEpisode.sitemap).toBe(false)
+    expect(futureEpisode.robots).toBe(false)
   })
 })

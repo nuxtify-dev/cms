@@ -9,6 +9,7 @@ import {
 import { defu } from 'defu'
 import { name, version } from '../package.json'
 import { applyContentSitemapMeta, normalizePrefix } from './runtime/utils/routes'
+import { DEFAULT_SCHEDULED_COLLECTIONS } from './runtime/utils/scheduling'
 
 // Types
 import type { ModuleOptions } from './types/module'
@@ -50,6 +51,7 @@ export default defineNuxtModule<ModuleOptions>().with({
       reply: '',
     },
     content: {
+      scheduledCollections: undefined as string[] | undefined,
       articles: {
         enabled: true,
         routePrefix: '/articles',
@@ -126,8 +128,16 @@ export default defineNuxtModule<ModuleOptions>().with({
     const tagsEnabled = _options.content?.tags?.enabled !== false && notesEnabled
     const docsEnabled = _options.content?.docs?.enabled !== false
 
+    // Resolve scheduledCollections without `defu` concatenating arrays, so explicit `[]` or custom lists replace defaults cleanly
+    const existingAppScheduled = (_nuxt.options.appConfig.nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+    const scheduledCollections = Array.isArray(existingAppScheduled)
+      ? existingAppScheduled
+      : Array.isArray(_options.content?.scheduledCollections)
+        ? _options.content.scheduledCollections
+        : [...DEFAULT_SCHEDULED_COLLECTIONS]
+
     // Expose module options to app config with normalized route prefixes
-    _nuxt.options.appConfig.nuxtify = defu(
+    const appNuxtifyConfig = defu(
       _nuxt.options.appConfig.nuxtify || {},
       {
         ..._options,
@@ -165,6 +175,10 @@ export default defineNuxtModule<ModuleOptions>().with({
         },
       },
     ) as ModuleOptions
+    if (appNuxtifyConfig.content) {
+      appNuxtifyConfig.content.scheduledCollections = scheduledCollections
+    }
+    _nuxt.options.appConfig.nuxtify = appNuxtifyConfig
 
     // Exclude disabled routes from sitemap
     const sitemapExcludes: string[] = []
@@ -201,12 +215,13 @@ export default defineNuxtModule<ModuleOptions>().with({
       }
     }
 
-    // Normalize parsed content sitemap & robots metadata for drafts, disabled collections, and custom route prefixes
+    // Normalize parsed content publishedAt UTC timestamps and sitemap/robots metadata for drafts, scheduled posts, disabled collections, and custom route prefixes
     _nuxt.hook('content:file:afterParse', (ctx) => {
       applyContentSitemapMeta({
         collectionName: ctx.collection.name,
         content: ctx.content,
         isDev: _nuxt.options.dev,
+        scheduledCollections,
         collections: {
           articles: { enabled: articlesEnabled, routePrefix: articlesPrefix },
           notes: { enabled: notesEnabled, routePrefix: notesPrefix },

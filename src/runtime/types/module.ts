@@ -15,6 +15,12 @@ export interface CmsModuleOptions {
    * Content options
    */
   content?: {
+    /**
+     * Collections that exclude items with a future `publishedAt` timestamp outside dev mode.
+     * Defaults to `['articles', 'notes', 'pages', 'docs']`.
+     * Set to `[]` to disable scheduled publishing, or include custom collection names.
+     */
+    scheduledCollections?: string[]
     articles?: {
       enabled?: boolean
       routePrefix?: string
