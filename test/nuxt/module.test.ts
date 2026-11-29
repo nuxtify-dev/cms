@@ -1,6 +1,6 @@
 import type { Nuxt, NuxtPage } from '@nuxt/schema'
 import { describe, expect, it } from 'vitest'
-import { runWithNuxtContext } from '@nuxt/kit'
+import { createResolver, runWithNuxtContext } from '@nuxt/kit'
 import cmsModule from '../../src/module'
 import type { ModuleOptions } from '../../src/types/module'
 
@@ -29,6 +29,7 @@ interface MockImport {
   name: string
   as?: string
   from: string
+  priority?: number
 }
 
 interface AfterParsePayload {
@@ -282,6 +283,25 @@ describe('cms module enabled flags and sitemap exclusions', () => {
       { name: 'useNuxtifyConfig', from: '/src/runtime/composables/nuxtify' },
       { name: 'useDialog', from: '@nuxtify/core/dist/runtime/composables/dialog' },
     ])
+  })
+
+  it('assigns lower priority (-10) to @nuxtify/cms runtime auto-imports so host app overrides win', async () => {
+    const { resolve } = createResolver(import.meta.url)
+    const runtimeComposable = resolve('../../src/runtime/composables/usePublicCollection.ts')
+    const runtimeUtil = resolve('../../src/runtime/utils/contentSchemas.ts')
+    const appComposable = resolve('../../playground/app/composables/usePublicCollection.ts')
+    const imports: MockImport[] = [
+      { name: 'usePublicCollection', from: appComposable, priority: 0 },
+      { name: 'usePublicCollection', from: runtimeComposable },
+      { name: 'pageSchema', from: runtimeUtil },
+    ]
+    const { nuxt } = createMockNuxt({}, imports)
+
+    await runModule({}, nuxt as unknown as Nuxt)
+
+    expect(imports[0]?.priority).toBe(0)
+    expect(imports[1]?.priority).toBe(-10)
+    expect(imports[2]?.priority).toBe(-10)
   })
 
   it('excludes draft items from sitemap and robots in production via content:file:afterParse', async () => {

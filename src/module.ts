@@ -222,25 +222,37 @@ export default defineNuxtModule<ModuleOptions>().with({
       path: resolve('./runtime/components'),
     })
 
+    const runtimeImportDirs = [
+      `${resolve('./runtime/composables')}/`,
+      `${resolve('./runtime/utils')}/`,
+    ]
+
     // Composables
     addImportsDir(resolve('./runtime/composables'))
 
-    // Override useNuxtifyConfig from @nuxtify/core and @nuxtify/pages with CMS-typed version
+    // Utils
+    addImportsDir(resolve('./runtime/utils'))
+
+    // Lower module import priority so layers and host app overrides always win,
+    // and override useNuxtifyConfig from older @nuxtify/core and @nuxtify/pages versions
     _nuxt.hook('imports:extend', (imports) => {
       for (let i = imports.length - 1; i >= 0; i--) {
         const imp = imports[i]
+        if (!imp) continue
+
         if (
-          imp
-          && (imp.as || imp.name) === 'useNuxtifyConfig'
+          (imp.as || imp.name) === 'useNuxtifyConfig'
           && (imp.from.includes('@nuxtify/core') || imp.from.includes('@nuxtify/pages'))
         ) {
           imports.splice(i, 1)
+          continue
+        }
+
+        if (runtimeImportDirs.some(dir => imp.from.startsWith(dir))) {
+          imp.priority = -10
         }
       }
     })
-
-    // Utils
-    addImportsDir(resolve('./runtime/utils'))
 
     // Plugins
     addPlugin(resolve('./runtime/plugins/brandFallback'))
