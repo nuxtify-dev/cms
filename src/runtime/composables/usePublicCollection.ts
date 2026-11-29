@@ -3,7 +3,7 @@ import { queryCollection } from '#imports'
 
 export const usePublicCollection = <T extends keyof Collections>(collection: T) => {
   const query = queryCollection(collection)
-  if (import.meta.env.PROD) {
+  if (!import.meta.dev) {
     query.where('draft', '=', false)
   }
   return query

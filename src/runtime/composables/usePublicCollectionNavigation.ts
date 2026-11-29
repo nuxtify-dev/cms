@@ -4,14 +4,14 @@ import { queryCollectionNavigation } from '#imports'
 
 /**
  * Wrapper around `@nuxt/content`'s `queryCollectionNavigation` that excludes draft items
- * in production builds (`import.meta.env.PROD`).
+ * outside development mode (`!import.meta.dev`).
  */
 export function usePublicCollectionNavigation<T extends keyof PageCollections>(
   collection: T,
   fields?: Array<keyof PageCollections[T]>,
 ): PublicCollectionChainablePromise<T, ContentNavigationItem[]> {
   const query = queryCollectionNavigation(collection, fields)
-  if (import.meta.env.PROD) {
+  if (!import.meta.dev) {
     // `.where` expects a field key; `draft` exists on all `@nuxtify/cms` page collections.
     query.where('draft' as keyof PageCollections[T], '=', false)
   }
