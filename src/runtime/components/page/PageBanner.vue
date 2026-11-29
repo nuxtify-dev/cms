@@ -14,7 +14,7 @@ defineProps<{
         cols="12"
         md="10"
         lg="8"
-        xl="4"
+        xl="6"
       >
         <div class="text-h6 text-white">
           <slot>

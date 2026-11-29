@@ -4,7 +4,7 @@
       cols="12"
       md="10"
       lg="8"
-      xl="4"
+      xl="6"
     >
       <slot />
     </v-col>
