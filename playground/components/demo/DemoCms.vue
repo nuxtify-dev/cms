@@ -7,10 +7,13 @@ import {
   slugify,
   titleCase,
   toDocsPublicPath,
+  isScheduledFuture,
   computed,
 } from '#imports'
 
 const nuxtifyConfig = useNuxtifyConfig()
+const isDev = import.meta.dev
+const scheduledCollections = computed(() => nuxtifyConfig.content?.scheduledCollections ?? [])
 const tagPrependIcon = computed(() => nuxtifyConfig.content?.tags?.prependIcon || undefined)
 
 const articlesEnabled = computed(() => nuxtifyConfig.content?.articles?.enabled !== false)
@@ -73,12 +76,46 @@ const tags = computed(() => {
   return Array.from(allTags).sort()
 })
 
+// EXTRACT SCHEDULED (FUTURE-DATED) ITEMS VISIBLE IN DEV PREVIEW
+const scheduledItems = computed(() => {
+  const items: Array<{ title: string, collection: string, publishedAt: string | Date, to: string }> = []
+  for (const article of articles.value || []) {
+    if (isScheduledFuture(article.publishedAt)) {
+      const slug = (article.stem || article.path || '').split('/').filter(Boolean).pop() || ''
+      items.push({
+        title: article.title,
+        collection: 'articles',
+        publishedAt: article.publishedAt,
+        to: `${articlesPrefix.value}/${slug}`,
+      })
+    }
+  }
+  for (const note of notes.value || []) {
+    if (isScheduledFuture(note.publishedAt)) {
+      const slug = (note.stem || note.path || '').split('/').filter(Boolean).pop() || ''
+      items.push({
+        title: note.title,
+        collection: 'notes',
+        publishedAt: note.publishedAt,
+        to: `${notesPrefix.value}/${slug}`,
+      })
+    }
+  }
+  return items
+})
+
 // MOCK CODE EXAMPLES FOR DEVELOPERS
-const queryCodeExample = `// Query safe public collections & filter by tag
-const { data: notes } = await useAsyncData('tagged-notes', () => {
-  return usePublicCollection('notes')
-    .where('tags', 'LIKE', '%"Nuxt"%')
+const queryCodeExample = `// Automatically filters drafts & future publishedAt outside dev
+const { data: articles } = await useAsyncData('articles', () => {
+  return usePublicCollection('articles')
     .order('publishedAt', 'DESC')
+    .all()
+})
+
+// Opt out per query (e.g. for an upcoming preview widget)
+const { data: upcoming } = await useAsyncData('upcoming', () => {
+  return usePublicCollection('articles', { filterScheduled: false })
+    .order('publishedAt', 'ASC')
     .all()
 })`
 
@@ -620,6 +657,103 @@ export default defineContentConfig({
                 >
                   {{ docItem.title }}
                 </v-chip>
+              </div>
+            </v-card>
+          </v-col>
+        </v-row>
+        <!-- Row 4: Scheduled Publishing Showcase -->
+        <v-row class="mt-6">
+          <v-col cols="12">
+            <v-card
+              class="pa-6 border"
+              variant="outlined"
+            >
+              <div class="d-flex justify-space-between align-center flex-wrap ga-2 mb-4">
+                <div class="d-flex align-center">
+                  <v-icon
+                    icon="mdi-calendar-clock-outline"
+                    class="mr-2"
+                  />
+                  <h3 class="text-subtitle-1 font-weight-bold">
+                    Scheduled Publishing
+                  </h3>
+                </div>
+                <div class="d-flex align-center ga-2">
+                  <v-chip
+                    size="small"
+                    :color="isDev ? 'warning' : 'success'"
+                    variant="tonal"
+                  >
+                    {{ isDev ? 'Dev Mode (Previewing Future Posts)' : 'Production Mode (Filtering Future Posts)' }}
+                  </v-chip>
+                  <v-btn
+                    size="small"
+                    color="secondary"
+                    variant="text"
+                    :to="`${docsPrefix}/guide/scheduled-publishing`"
+                    append-icon="mdi-arrow-right"
+                    class="text-none"
+                  >
+                    Read Guide
+                  </v-btn>
+                </div>
+              </div>
+
+              <p class="text-body-2 text-medium-emphasis mb-4">
+                <code>publishedAt</code> values are normalized to canonical UTC ISO-8601 at parse time so SQLite filtering and ordering stay exact across timezones. Future-dated items in <code>scheduledCollections</code> stay visible in <code>nuxt dev</code> and are automatically excluded from queries, sitemaps, and robots outside dev mode.
+              </p>
+
+              <div class="d-flex align-center flex-wrap ga-2 mb-4">
+                <span class="text-caption font-weight-bold text-medium-emphasis mr-1">
+                  Active scheduled collections:
+                </span>
+                <v-chip
+                  v-for="col in scheduledCollections"
+                  :key="col"
+                  size="small"
+                  color="primary"
+                  variant="tonal"
+                >
+                  {{ col }}
+                </v-chip>
+                <span
+                  v-if="scheduledCollections.length === 0"
+                  class="text-caption text-medium-emphasis"
+                >
+                  None (disabled)
+                </span>
+              </div>
+
+              <div
+                v-if="scheduledItems.length === 0"
+                class="py-3 text-body-2 text-medium-emphasis"
+              >
+                No future-dated items returned by <code>usePublicCollection</code> (expected in production builds).
+              </div>
+              <div
+                v-else
+                class="d-flex flex-column ga-2"
+              >
+                <v-card
+                  v-for="item in scheduledItems"
+                  :key="item.to"
+                  variant="flat"
+                  class="pa-3 bg-grey-lighten-4 rounded d-flex justify-space-between align-center flex-wrap ga-2"
+                  :to="item.to"
+                >
+                  <div>
+                    <v-chip
+                      size="x-small"
+                      color="warning"
+                      variant="flat"
+                      class="mr-2"
+                    >
+                      Scheduled · {{ item.collection }}
+                    </v-chip>
+                    <span class="font-weight-medium">{{ item.title }}</span>
+                  </div>
+                  <code class="text-caption">{{ item.publishedAt }}</code>
+                </v-card>
               </div>
             </v-card>
           </v-col>
