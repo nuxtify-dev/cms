@@ -402,6 +402,71 @@ describe('docs & TOC components', () => {
     }
   })
 
+  it('hides the TOC rail and bottom fade when inline is enabled', async () => {
+    const wrapper = await mountDocsComponent(PageToc, {
+      title: '',
+      inline: true,
+      links: [
+        {
+          id: 'intro',
+          depth: 2,
+          text: 'Intro',
+          children: [
+            { id: 'setup', depth: 3, text: 'Setup' },
+          ],
+        },
+        { id: 'next-steps', depth: 2, text: 'Next Steps' },
+      ],
+    })
+
+    const listEl = wrapper.find('.page-toc__list').element as HTMLElement
+    listEl.getBoundingClientRect = () => ({ top: 100, bottom: 190, height: 90, left: 0, right: 200, width: 200, x: 0, y: 100, toJSON: () => ({}) })
+
+    const anchorRects: Record<string, { top: number, bottom: number }> = {
+      '#intro': { top: 100, bottom: 130 },
+      '#setup': { top: 130, bottom: 160 },
+      '#next-steps': { top: 160, bottom: 190 },
+    }
+    for (const [href, box] of Object.entries(anchorRects)) {
+      const el = wrapper.find(`a[href="${href}"]`).element as HTMLElement
+      el.getBoundingClientRect = () => ({
+        top: box.top,
+        bottom: box.bottom,
+        height: 30,
+        left: 0,
+        right: 200,
+        width: 200,
+        x: 0,
+        y: box.top,
+        toJSON: () => ({}),
+      })
+    }
+
+    await wrapper.find('a[href="#setup"]').trigger('click')
+    await nextTick()
+
+    expect(wrapper.find('.page-toc').classes()).toContain('page-toc--inline')
+    expect(wrapper.find('.page-toc__rail').exists()).toBe(false)
+    expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-rail')
+    expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-fade')
+    expect(wrapper.find('.page-toc__list').attributes('style')).toBeUndefined()
+    expect(wrapper.find('a[href="#setup"]').classes()).toContain('page-toc__link--active')
+
+    await wrapper.setProps({ inline: false })
+    await nextTick()
+    expect(wrapper.find('.page-toc__rail').exists()).toBe(true)
+    expect(wrapper.find('.page-toc__list').classes()).toContain('page-toc__list--has-fade')
+
+    await wrapper.setProps({ inline: true })
+    await nextTick()
+    expect(wrapper.find('.page-toc__rail').exists()).toBe(false)
+    expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-rail')
+    expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-fade')
+    expect(wrapper.find('.page-toc__list').attributes('style')).toBeUndefined()
+
+    wrapper.unmount()
+  })
+
   it('renders DocsTabs for top-level categories', async () => {
     const wrapper = await mountDocsComponent(DocsTabs, {
       categories: [

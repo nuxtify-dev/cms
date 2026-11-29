@@ -33,6 +33,12 @@ const { activeId, startObserver, stopScrollLock, scrollToId } = useTocScrollspy(
 const listRef = ref<HTMLUListElement | null>(null)
 const linkEls = new Map<string, HTMLElement>()
 const railState = ref(createEmptyTocRailState())
+const showRail = computed(() => !props.inline && railState.value.visible)
+const showFade = computed(() =>
+  showRail.value
+  && flattenedIds.value.length > 1
+  && activeId.value !== flattenedIds.value[flattenedIds.value.length - 1],
+)
 
 let lastActiveTop: number | null = null
 let resizeObserver: ResizeObserver | null = null
@@ -47,7 +53,31 @@ function setLinkRef(id: string, el: unknown) {
   }
 }
 
+function stopResizeObserver() {
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+}
+
+function startResizeObserver() {
+  stopResizeObserver()
+  if (props.inline || !import.meta.client || typeof ResizeObserver === 'undefined' || !listRef.value) {
+    return
+  }
+  resizeObserver = new ResizeObserver(() => {
+    updateRail(false)
+  })
+  resizeObserver.observe(listRef.value)
+}
+
 function updateRail(animate = true) {
+  if (props.inline) {
+    lastActiveTop = null
+    railState.value = createEmptyTocRailState()
+    return
+  }
+
   const result = computeTocRail(
     listRef.value,
     linkEls,
@@ -69,12 +99,7 @@ function handleClick(id: string, event: MouseEvent) {
 onMounted(() => {
   startObserver()
   nextTick(() => updateRail(false))
-  if (import.meta.client && typeof ResizeObserver !== 'undefined' && listRef.value) {
-    resizeObserver = new ResizeObserver(() => {
-      updateRail(false)
-    })
-    resizeObserver.observe(listRef.value)
-  }
+  startResizeObserver()
 })
 
 watch(
@@ -83,6 +108,21 @@ watch(
     const animate = !suppressNextAnimation
     suppressNextAnimation = false
     updateRail(animate)
+  },
+  { flush: 'post' },
+)
+
+watch(
+  () => props.inline,
+  () => {
+    if (props.inline) {
+      stopResizeObserver()
+      updateRail(false)
+    }
+    else {
+      startResizeObserver()
+      updateRail(false)
+    }
   },
   { flush: 'post' },
 )
@@ -103,10 +143,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  if (resizeObserver) {
-    resizeObserver.disconnect()
-    resizeObserver = null
-  }
+  stopResizeObserver()
 })
 </script>
 
@@ -128,14 +165,14 @@ onBeforeUnmount(() => {
       :class="[
         'page-toc__list',
         {
-          'page-toc__list--has-rail': railState.visible,
-          'page-toc__list--has-fade': railState.visible && flattenedIds.length > 1 && activeId !== flattenedIds[flattenedIds.length - 1],
+          'page-toc__list--has-rail': showRail,
+          'page-toc__list--has-fade': showFade,
         },
       ]"
-      :style="railState.visible ? { '--toc-fade-start': railState.fadeOffset } : undefined"
+      :style="showRail ? { '--toc-fade-start': railState.fadeOffset } : undefined"
     >
       <svg
-        v-if="railState.visible"
+        v-if="showRail"
         class="page-toc__rail"
         :width="railState.width"
         :height="railState.height"
@@ -321,5 +358,19 @@ onBeforeUnmount(() => {
 
 .page-toc__list--has-rail .page-toc__link--active {
   border-left-color: transparent;
+}
+
+.page-toc--inline .page-toc__list {
+  border-left: 0;
+}
+
+.page-toc--inline .page-toc__link {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.page-toc--inline .page-toc__link--nested {
+  padding-left: 14px;
 }
 </style>

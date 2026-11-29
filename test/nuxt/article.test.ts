@@ -135,6 +135,9 @@ describe('article schema and TOC', () => {
     const panel = wrapper.find('#article-mobile-toc-panel')
     expect(panel.exists()).toBe(true)
     expect(panel.find('.page-toc--inline').exists()).toBe(true)
+    expect(panel.find('.page-toc__rail').exists()).toBe(false)
+    expect(panel.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-rail')
+    expect(panel.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-fade')
     expect(panel.find('a[href="#setup"]').exists()).toBe(true)
 
     await panel.find('a[href="#setup"]').trigger('click')
