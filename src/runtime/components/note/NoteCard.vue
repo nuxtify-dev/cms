@@ -23,7 +23,7 @@ const nuxtifyConfig = useNuxtifyConfig()
 const notesPrefix = normalizePrefix(nuxtifyConfig.content?.notes?.routePrefix, '/notes')
 const noteLink = computed(() => getContentItemLink(notesPrefix, props.note))
 const tagPrependIcon = computed(() => nuxtifyConfig.content?.tags?.prependIcon || undefined)
-const tagsEnabled = computed(() => nuxtifyConfig.content?.tags?.enabled !== false && nuxtifyConfig.content?.notes?.enabled !== false)
+const tagsEnabled = computed(() => nuxtifyConfig.content?.tags?.enabled !== false && nuxtifyConfig.content?.notes?.enabled === true)
 
 // PAGE INFO
 const route = useRoute()

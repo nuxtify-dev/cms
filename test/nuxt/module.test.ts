@@ -82,16 +82,16 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     return { nuxt, pages, imports, afterParseHooks }
   }
 
-  it('enables all routes and produces no sitemap excludes by default', async () => {
+  it('disables notes and tags by default while enabling all other routes', async () => {
     const { nuxt, pages } = createMockNuxt()
 
     await runModule({}, nuxt as unknown as Nuxt)
 
     expect(nuxt.options.appConfig.nuxtify?.content?.articles?.enabled).toBe(true)
-    expect(nuxt.options.appConfig.nuxtify?.content?.notes?.enabled).toBe(true)
+    expect(nuxt.options.appConfig.nuxtify?.content?.notes?.enabled).toBe(false)
     expect(nuxt.options.appConfig.nuxtify?.content?.topics?.enabled).toBe(true)
     expect(nuxt.options.appConfig.nuxtify?.content?.contributors?.enabled).toBe(true)
-    expect(nuxt.options.appConfig.nuxtify?.content?.tags?.enabled).toBe(true)
+    expect(nuxt.options.appConfig.nuxtify?.content?.tags?.enabled).toBe(false)
     expect(nuxt.options.appConfig.nuxtify?.content?.docs?.enabled).toBe(true)
     expect(nuxt.options.appConfig.nuxtify?.content?.docs?.routePrefix).toBe('/docs')
     expect(nuxt.options.appConfig.nuxtify?.content?.scheduledCollections).toEqual(['articles', 'notes', 'pages', 'docs'])
@@ -104,18 +104,39 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     expect((nuxt.options.appConfig.nuxtify?.content?.docs as { schemaType?: string } | undefined)?.schemaType).toBe('TechArticle')
     expect(JSON.stringify(nuxt.options.plugins)).toContain('brandFallback')
 
-    expect(nuxt.options.sitemap.exclude).toBeUndefined()
+    expect(nuxt.options.sitemap.exclude).toEqual(['/notes', '/notes/**', '/tags', '/tags/**'])
     const pageNames = pages.map(p => p.name)
     expect(pageNames).toContain('articles')
     expect(pageNames).toContain('articles-slug')
-    expect(pageNames).toContain('notes')
-    expect(pageNames).toContain('notes-slug')
-    expect(pageNames).toContain('tags-slug')
+    expect(pageNames).not.toContain('notes')
+    expect(pageNames).not.toContain('notes-slug')
+    expect(pageNames).not.toContain('tags-slug')
     expect(pageNames).toContain('topics')
     expect(pageNames).toContain('topics-slug')
     expect(pageNames).toContain('contributors')
     expect(pageNames).toContain('contributors-slug')
     expect(pageNames).toContain('docs')
+  })
+
+  it('enables notes and tags routes with no sitemap excludes when notes.enabled is true', async () => {
+    const { nuxt, pages } = createMockNuxt()
+
+    await runModule({
+      content: {
+        notes: {
+          enabled: true,
+        },
+      },
+    }, nuxt as unknown as Nuxt)
+
+    expect(nuxt.options.appConfig.nuxtify?.content?.notes?.enabled).toBe(true)
+    expect(nuxt.options.appConfig.nuxtify?.content?.tags?.enabled).toBe(true)
+    expect(nuxt.options.sitemap.exclude).toBeUndefined()
+
+    const pageNames = pages.map(p => p.name)
+    expect(pageNames).toContain('notes')
+    expect(pageNames).toContain('notes-slug')
+    expect(pageNames).toContain('tags-slug')
   })
 
   it('excludes docs routes and adds sitemap exclude when docs.enabled is false', async () => {
@@ -231,22 +252,27 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     expect(pageNames).not.toContain('contributors-slug')
   })
 
-  it('excludes tags when tags.enabled is false', async () => {
+  it('excludes tags when tags.enabled is false while notes.enabled is true', async () => {
     const { nuxt, pages } = createMockNuxt()
 
     await runModule({
       content: {
+        notes: {
+          enabled: true,
+        },
         tags: {
           enabled: false,
         },
       },
     }, nuxt as unknown as Nuxt)
 
+    expect(nuxt.options.appConfig.nuxtify?.content?.notes?.enabled).toBe(true)
     expect(nuxt.options.appConfig.nuxtify?.content?.tags?.enabled).toBe(false)
-    expect(nuxt.options.sitemap.exclude).toContain('/tags')
-    expect(nuxt.options.sitemap.exclude).toContain('/tags/**')
+    expect(nuxt.options.sitemap.exclude).toEqual(['/tags', '/tags/**'])
 
     const pageNames = pages.map(p => p.name)
+    expect(pageNames).toContain('notes')
+    expect(pageNames).toContain('notes-slug')
     expect(pageNames).not.toContain('tags-slug')
   })
 

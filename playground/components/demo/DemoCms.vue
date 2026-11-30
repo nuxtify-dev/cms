@@ -17,7 +17,7 @@ const scheduledCollections = computed(() => nuxtifyConfig.content?.scheduledColl
 const tagPrependIcon = computed(() => nuxtifyConfig.content?.tags?.prependIcon || undefined)
 
 const articlesEnabled = computed(() => nuxtifyConfig.content?.articles?.enabled !== false)
-const notesEnabled = computed(() => nuxtifyConfig.content?.notes?.enabled !== false)
+const notesEnabled = computed(() => nuxtifyConfig.content?.notes?.enabled === true)
 const topicsEnabled = computed(() => nuxtifyConfig.content?.topics?.enabled !== false)
 const contributorsEnabled = computed(() => nuxtifyConfig.content?.contributors?.enabled !== false)
 const tagsEnabled = computed(() => nuxtifyConfig.content?.tags?.enabled !== false && notesEnabled.value)

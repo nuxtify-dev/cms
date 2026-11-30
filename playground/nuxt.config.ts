@@ -28,6 +28,9 @@ export default defineNuxtConfig({
       articles: {
         routePrefix: 'posts',
       },
+      notes: {
+        enabled: true,
+      },
     },
   },
   ogImage: {

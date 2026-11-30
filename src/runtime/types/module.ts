@@ -38,6 +38,10 @@ export interface CmsModuleOptions {
       }
     }
     notes?: {
+      /**
+       * Enable or disable `/notes` routes and sitemap entries (also controls `/tags`).
+       * Defaults to `false`.
+       */
       enabled?: boolean
       routePrefix?: string
       title?: string

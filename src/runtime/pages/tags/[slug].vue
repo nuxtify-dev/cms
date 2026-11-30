@@ -33,7 +33,7 @@ useSeoMeta({
   description,
 })
 
-const notesEnabled = nuxtifyConfig.content?.notes?.enabled !== false
+const notesEnabled = nuxtifyConfig.content?.notes?.enabled === true
 const notesPrefix = normalizePrefix(nuxtifyConfig.content?.notes?.routePrefix, '/notes')
 const notesTitle = nuxtifyConfig.content?.notes?.title ?? 'Notes'
 useContentPageSchema(

@@ -70,7 +70,7 @@ export default defineNuxtModule<ModuleOptions>().with({
         },
       },
       notes: {
-        enabled: true,
+        enabled: false,
         routePrefix: '/notes',
         title: 'Notes',
         subtitle: 'Short updates, thoughts, and links.',
@@ -122,7 +122,7 @@ export default defineNuxtModule<ModuleOptions>().with({
     const docsPrefix = normalizePrefix(_options.content?.docs?.routePrefix, '/docs')
 
     const articlesEnabled = _options.content?.articles?.enabled !== false
-    const notesEnabled = _options.content?.notes?.enabled !== false
+    const notesEnabled = _options.content?.notes?.enabled === true
     const topicsEnabled = _options.content?.topics?.enabled !== false
     const contributorsEnabled = _options.content?.contributors?.enabled !== false
     const tagsEnabled = _options.content?.tags?.enabled !== false && notesEnabled
