@@ -51,11 +51,11 @@
     "test:nuxt": "vitest --project nuxt"
   },
   "dependencies": {
-    "@nuxt/content": "^3.16.2",
+    "@nuxt/content": "^3.17.0",
     "@nuxt/kit": "^4.4.6",
     "@nuxtify/pages": "^0.8.1",
     "@nuxtjs/seo": "^5.3.16",
-    "better-sqlite3": "^13.0.3",
+    "better-sqlite3": "^13.2.0",
     "defu": "^6.1.7"
   },
   "devDependencies": {
