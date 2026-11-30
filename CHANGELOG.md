@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.3.1
+
+[compare changes](https://github.com/nuxtify-dev/cms/compare/v0.3.0...v0.3.1)
+
+### 🚀 Enhancements
+
+- **content:** Add UTC-normalized scheduled publishing support ([7f9eee3](https://github.com/nuxtify-dev/cms/commit/7f9eee3))
+- Add inline for TOC rail & fade on mobile ([8725f06](https://github.com/nuxtify-dev/cms/commit/8725f06))
+
+### 🩹 Fixes
+
+- **imports:** Lower module auto-import priority so host app overrides win ([77960e8](https://github.com/nuxtify-dev/cms/commit/77960e8))
+- **content:** Use !import.meta.dev instead of import.meta.env.PROD in public collection composables ([87f7e74](https://github.com/nuxtify-dev/cms/commit/87f7e74))
+- **ui:** Wider page body on xl screens ([d97e25c](https://github.com/nuxtify-dev/cms/commit/d97e25c))
+
+### 📖 Documentation
+
+- Document correct configuration behavior ([911b578](https://github.com/nuxtify-dev/cms/commit/911b578))
+
 ## v0.3.0
 
 [compare changes](https://github.com/nuxtify-dev/cms/compare/v0.2.2...v0.3.0)
