@@ -22,8 +22,11 @@ withDefaults(defineProps<{
       {{ title }}
     </v-card-title>
 
-    <v-card-text class="text-body-1 text-medium-emphasis mt-2">
-      {{ description }}
+    <v-card-text
+      v-if="description"
+      class="text-body-1 text-medium-emphasis mt-2"
+    >
+      <MDC :value="description" />
     </v-card-text>
 
     <v-card-actions class="mt-auto">

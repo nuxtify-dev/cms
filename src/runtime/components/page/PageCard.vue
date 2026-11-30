@@ -54,6 +54,7 @@ defineProps<{
         </v-card-title>
 
         <v-card-subtitle
+          v-if="description || $slots.description"
           class="text-subtitle-1"
           style="white-space: pre-line;"
         >
@@ -61,7 +62,10 @@ defineProps<{
             name="description"
             mdc-unwrap="p"
           >
-            {{ description }}
+            <MDC
+              v-if="description"
+              :value="description"
+            />
           </slot>
         </v-card-subtitle>
       </v-card-item>

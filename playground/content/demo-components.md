@@ -53,7 +53,7 @@ Use the `<PageGrid>` layout component with `<PageCardSimple>` and `<PageCard>` t
 ::page-grid
   ::page-card-simple{to="/about" title="About Us" description="Read about our core values, mission statement, and team history." buttonText="Read About Us" class="mb-4"}
   ::
-  ::page-card-simple{to="/config" title="Configuration Options" description="Learn how to configure themes, SEO parameters, and API keys." buttonText="View Config" class="mb-4"}
+  ::page-card-simple{to="/config" title="Configuration Options" description="Learn how to configure **themes**, SEO parameters, and `nuxt.config.ts` options." buttonText="View Config" class="mb-4"}
   ::
   ::page-card-simple{to="/pages-features" title="Page Layout Features" description="Explore responsive navigation, drawers, and customizable banners." buttonText="Explore Layouts" class="mb-4"}
   ::
@@ -63,7 +63,7 @@ Use the `<PageGrid>` layout component with `<PageCardSimple>` and `<PageCard>` t
 `<PageCard>` supports full HTML/MDC slots for customized header, footer, prepend/append icons, and body text.
 
 ::page-grid
-  ::page-card{title="Security First" description="Ensuring your content remains safe with standard encryption." :link='{ "to": "/", "prependIcon": "mdi-shield-lock-outline", "appendIcon": "mdi-chevron-right" }' variant="elevated" color="primary"}
+  ::page-card{title="Security First" description="Ensuring your content remains safe with **standard encryption** and `HTTPS`." :link='{ "to": "/", "prependIcon": "mdi-shield-lock-outline", "appendIcon": "mdi-chevron-right" }' variant="elevated" color="primary"}
   ::
   ::page-card{title="High Performance" description="Blazing fast load times with static generation support." :link='{ "to": "/", "prependIcon": "mdi-flash-outline", "appendIcon": "mdi-chevron-right" }' variant="tonal" color="secondary"}
   ::
