@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.4.0
+
+[compare changes](https://github.com/nuxtify-dev/cms/compare/v0.3.1...v0.4.0)
+
+### 🩹 Fixes
+
+- Allow markdown in page card components ([d77dfa1](https://github.com/nuxtify-dev/cms/commit/d77dfa1))
+
+### 💅 Refactors
+
+- ⚠️  Disable notes by default ([00a9a3d](https://github.com/nuxtify-dev/cms/commit/00a9a3d))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️  Disable notes by default ([00a9a3d](https://github.com/nuxtify-dev/cms/commit/00a9a3d))
+
 ## v0.3.1
 
 [compare changes](https://github.com/nuxtify-dev/cms/compare/v0.3.0...v0.3.1)
