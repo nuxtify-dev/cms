@@ -72,19 +72,18 @@ describe('scheduling utilities', () => {
   })
 
   describe('applyContentSitemapMeta scheduled publishing integration', () => {
-    const now = new Date('2026-11-29T14:00:00.000Z')
     const collections = {
-      articles: { enabled: true, routePrefix: '/articles' },
+      articles: { enabled: true, routePrefix: '/posts' },
       notes: { enabled: true, routePrefix: '/notes' },
       docs: { enabled: true, routePrefix: '/docs' },
       contributors: { enabled: true, routePrefix: '/contributors' },
     }
 
-    it('normalizes publishedAt to UTC ISO-8601 and excludes future scheduled items outside dev', () => {
+    it('normalizes future publishedAt to UTC ISO-8601 while preserving sitemap.loc and robots for runtime filtering', () => {
       const futureArticle: Record<string, unknown> = {
         stem: 'articles/upcoming',
         path: '/articles/upcoming',
-        publishedAt: '2026-11-29T10:00:00-05:00', // 15:00Z > 14:00Z
+        publishedAt: '2026-11-29T10:00:00-05:00', // 15:00Z
         draft: false,
       }
       applyContentSitemapMeta({
@@ -92,19 +91,18 @@ describe('scheduling utilities', () => {
         content: futureArticle,
         isDev: false,
         collections,
-        now,
       })
 
       expect(futureArticle.publishedAt).toBe('2026-11-29T15:00:00.000Z')
-      expect(futureArticle.sitemap).toBe(false)
-      expect(futureArticle.robots).toBe(false)
+      expect(futureArticle.sitemap).toEqual({ loc: '/posts/upcoming' })
+      expect(futureArticle.robots).toBeUndefined()
     })
 
     it('keeps already-published items with positive UTC offsets and docs without publishedAt visible', () => {
       const liveArticle: Record<string, unknown> = {
         stem: 'articles/live',
         path: '/articles/live',
-        publishedAt: '2026-11-29T18:00:00+05:00', // 13:00Z <= 14:00Z
+        publishedAt: '2026-11-29T18:00:00+05:00', // 13:00Z
         draft: false,
       }
       applyContentSitemapMeta({
@@ -112,11 +110,10 @@ describe('scheduling utilities', () => {
         content: liveArticle,
         isDev: false,
         collections,
-        now,
       })
 
       expect(liveArticle.publishedAt).toBe('2026-11-29T13:00:00.000Z')
-      expect(liveArticle.sitemap).toEqual({ loc: '/articles/live' })
+      expect(liveArticle.sitemap).toEqual({ loc: '/posts/live' })
       expect(liveArticle.robots).toBeUndefined()
 
       const undatedDoc: Record<string, unknown> = {
@@ -129,64 +126,44 @@ describe('scheduling utilities', () => {
         content: undatedDoc,
         isDev: false,
         collections,
-        now,
       })
 
       expect(undatedDoc.sitemap).toEqual({ loc: '/docs/getting-started/intro' })
       expect(undatedDoc.robots).toBeUndefined()
     })
 
-    it('keeps future scheduled items visible in dev mode and respects custom scheduledCollections', () => {
-      const devFuture: Record<string, unknown> = {
-        stem: 'articles/preview',
-        path: '/articles/preview',
-        publishedAt: '2026-12-01T12:00:00Z',
-        draft: false,
+    it('still excludes drafts outside dev mode while keeping drafts visible in dev', () => {
+      const prodDraft: Record<string, unknown> = {
+        stem: 'articles/draft-post',
+        path: '/articles/draft-post',
+        publishedAt: '2026-11-29T12:00:00Z',
+        draft: true,
       }
       applyContentSitemapMeta({
         collectionName: 'articles',
-        content: devFuture,
+        content: prodDraft,
+        isDev: false,
+        collections,
+      })
+      expect(prodDraft.publishedAt).toBe('2026-11-29T12:00:00.000Z')
+      expect(prodDraft.sitemap).toBe(false)
+      expect(prodDraft.robots).toBe(false)
+
+      const devDraft: Record<string, unknown> = {
+        stem: 'articles/draft-preview',
+        path: '/articles/draft-preview',
+        publishedAt: '2026-12-01T12:00:00Z',
+        draft: true,
+      }
+      applyContentSitemapMeta({
+        collectionName: 'articles',
+        content: devDraft,
         isDev: true,
         collections,
-        now,
       })
-      expect(devFuture.publishedAt).toBe('2026-12-01T12:00:00.000Z')
-      expect(devFuture.sitemap).toEqual({ loc: '/articles/preview' })
-      expect(devFuture.robots).toBeUndefined()
-
-      const customEpisode: Record<string, unknown> = {
-        stem: 'episodes/ep-10',
-        path: '/episodes/ep-10',
-        publishedAt: '2026-12-01T12:00:00Z',
-        draft: false,
-      }
-      applyContentSitemapMeta({
-        collectionName: 'episodes',
-        content: customEpisode,
-        isDev: false,
-        collections,
-        scheduledCollections: ['episodes'],
-        now,
-      })
-      expect(customEpisode.sitemap).toBe(false)
-      expect(customEpisode.robots).toBe(false)
-
-      const disabledScheduling: Record<string, unknown> = {
-        stem: 'articles/future-allowed',
-        path: '/articles/future-allowed',
-        publishedAt: '2026-12-01T12:00:00Z',
-        draft: false,
-      }
-      applyContentSitemapMeta({
-        collectionName: 'articles',
-        content: disabledScheduling,
-        isDev: false,
-        collections,
-        scheduledCollections: [],
-        now,
-      })
-      expect(disabledScheduling.sitemap).toEqual({ loc: '/articles/future-allowed' })
-      expect(disabledScheduling.robots).toBeUndefined()
+      expect(devDraft.publishedAt).toBe('2026-12-01T12:00:00.000Z')
+      expect(devDraft.sitemap).toEqual({ loc: '/posts/draft-preview' })
+      expect(devDraft.robots).toBeUndefined()
     })
   })
 })

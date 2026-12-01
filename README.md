@@ -148,6 +148,18 @@ export default defineContentConfig({
 })
 ```
 
+For custom collections, merge `createSeoSchema('<collectionName>')` to include robots, schema.org, and runtime sitemap filtering (automatically excluding drafts and future `publishedAt` items):
+
+```ts
+import { createSeoSchema } from '@nuxtify/cms/content'
+import { z } from 'zod'
+
+export const episodeSchema = z.object({
+  publishedAt: z.union([z.string(), z.date()]),
+  draft: z.boolean().default(false),
+}).merge(createSeoSchema('episodes'))
+```
+
 ### 4. Start building!
 
 Develop and [deploy](https://nuxt.com/docs/getting-started/deployment) your Nuxt app like any other.

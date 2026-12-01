@@ -216,13 +216,12 @@ export default defineNuxtModule<ModuleOptions>().with({
       }
     }
 
-    // Normalize parsed content publishedAt UTC timestamps and sitemap/robots metadata for drafts, scheduled posts, disabled collections, and custom route prefixes
+    // Normalize parsed content publishedAt UTC timestamps and sitemap/robots metadata for drafts, disabled collections, and custom route prefixes
     _nuxt.hook('content:file:afterParse', (ctx) => {
       applyContentSitemapMeta({
         collectionName: ctx.collection.name,
         content: ctx.content,
         isDev: _nuxt.options.dev,
-        scheduledCollections,
         collections: {
           articles: { enabled: articlesEnabled, routePrefix: articlesPrefix },
           notes: { enabled: notesEnabled, routePrefix: notesPrefix },

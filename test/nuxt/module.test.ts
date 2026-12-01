@@ -448,7 +448,7 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     expect(navMeta.robots).toBe(false)
   })
 
-  it('replaces default scheduledCollections without concatenating arrays and applies them in afterParse', async () => {
+  it('replaces default scheduledCollections without concatenating arrays and normalizes publishedAt in afterParse', async () => {
     const { nuxt: emptyNuxt } = createMockNuxt({ dev: false })
     await runModule({
       content: {
@@ -473,8 +473,8 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     }
     afterParseHooks[0]?.({ collection: { name: 'episodes' }, content: futureEpisode })
     expect(futureEpisode.publishedAt).toBe('2099-01-01T17:00:00.000Z')
-    expect(futureEpisode.sitemap).toBe(false)
-    expect(futureEpisode.robots).toBe(false)
+    expect(futureEpisode.sitemap).toBeUndefined()
+    expect(futureEpisode.robots).toBeUndefined()
   })
 
   it('skips registering CMS routes when host app defines page overrides', async () => {

@@ -1,8 +1,4 @@
-import {
-  DEFAULT_SCHEDULED_COLLECTIONS,
-  isScheduledFuture,
-  normalizePublishedAtUtc,
-} from './scheduling'
+import { normalizePublishedAtUtc } from './scheduling'
 
 /**
  * Normalizes a URL route prefix to guarantee a leading slash and no trailing slash.
@@ -101,8 +97,6 @@ export interface ContentAfterParseContext {
   content: Record<string, unknown>
   isDev: boolean
   collections: Partial<Record<'articles' | 'notes' | 'topics' | 'contributors' | 'docs', ContentSitemapRule>>
-  scheduledCollections?: readonly string[]
-  now?: Date | number
 }
 
 /**
@@ -110,13 +104,13 @@ export interface ContentAfterParseContext {
  * - Normalizes valid `publishedAt` timestamps to canonical UTC ISO-8601 strings (`YYYY-MM-DDTHH:mm:ss.sssZ`).
  * - Excludes `.navigation` directory config items from sitemap and search indexing.
  * - Excludes `draft: true` items from sitemap and search indexing outside dev mode.
- * - Excludes future-dated (`publishedAt > now`) items in `scheduledCollections` from sitemap and search indexing outside dev mode.
  * - Excludes items belonging to disabled collections regardless of folder path.
  * - Maps collection items to their configured `routePrefix` permalink in `sitemap.loc`
  *   unless `sitemap` is disabled (`false`), `robots` disallows indexing, or `sitemap.loc` is set.
+ *   (Future-dated `publishedAt` sitemap exclusion is handled dynamically at runtime via `createSeoSchema`.)
  */
 export function applyContentSitemapMeta(ctx: ContentAfterParseContext): void {
-  const { collectionName, content, isDev, collections, scheduledCollections, now } = ctx
+  const { collectionName, content, isDev, collections } = ctx
 
   if (content.publishedAt !== undefined) {
     const normalizedPublishedAt = normalizePublishedAtUtc(content.publishedAt)
@@ -132,13 +126,6 @@ export function applyContentSitemapMeta(ctx: ContentAfterParseContext): void {
   }
 
   if (!isDev && content.draft === true) {
-    content.sitemap = false
-    content.robots = false
-    return
-  }
-
-  const activeScheduledCollections = scheduledCollections ?? DEFAULT_SCHEDULED_COLLECTIONS
-  if (!isDev && activeScheduledCollections.includes(collectionName) && isScheduledFuture(content.publishedAt, now)) {
     content.sitemap = false
     content.robots = false
     return
