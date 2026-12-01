@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.4.2
+
+[compare changes](https://github.com/nuxtify-dev/cms/compare/v0.4.1...v0.4.2)
+
+### 🚀 Enhancements
+
+- Export nuxt content schemas ([1dca248](https://github.com/nuxtify-dev/cms/commit/1dca248))
+- Add createSeoSchema utility ([3986d65](https://github.com/nuxtify-dev/cms/commit/3986d65))
+
+### 🔥 Performance
+
+- Skip registering CMS routes overridden by host app ([1bb8acc](https://github.com/nuxtify-dev/cms/commit/1bb8acc))
+
 ## v0.4.1
 
 [compare changes](https://github.com/nuxtify-dev/cms/compare/v0.4.0...v0.4.1)
