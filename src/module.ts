@@ -10,6 +10,7 @@ import { defu } from 'defu'
 import { name, version } from '../package.json'
 import { applyContentSitemapMeta, normalizePrefix } from './runtime/utils/routes'
 import { DEFAULT_SCHEDULED_COLLECTIONS } from './runtime/utils/scheduling'
+import { removeNuxtifyPagesDynamicSlug, unshiftPageIfMissing } from './utils/pages'
 
 // Types
 import type { ModuleOptions } from './types/module'
@@ -274,61 +275,64 @@ export default defineNuxtModule<ModuleOptions>().with({
 
     // Pages
     extendPages((pages) => {
-      pages.unshift({
+      // Remove @nuxtify/pages placeholder slug route if it ran before @nuxtify/cms
+      removeNuxtifyPagesDynamicSlug(pages)
+
+      unshiftPageIfMissing(pages, {
         name: 'slug',
         path: '/:slug?',
         file: resolve('./runtime/pages/[...slug].vue'),
       })
       if (articlesEnabled) {
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'articles',
           path: articlesPrefix,
           file: resolve('./runtime/pages/articles/index.vue'),
         })
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'articles-slug',
           path: `${articlesPrefix}/:slug`,
           file: resolve('./runtime/pages/articles/[slug].vue'),
         })
       }
       if (notesEnabled) {
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'notes',
           path: notesPrefix,
           file: resolve('./runtime/pages/notes/index.vue'),
         })
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'notes-slug',
           path: `${notesPrefix}/:slug`,
           file: resolve('./runtime/pages/notes/[slug].vue'),
         })
       }
       if (tagsEnabled) {
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'tags-slug',
           path: '/tags/:slug',
           file: resolve('./runtime/pages/tags/[slug].vue'),
         })
       }
       if (topicsEnabled) {
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'topics',
           path: topicsPrefix,
           file: resolve('./runtime/pages/topics/index.vue'),
         })
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'topics-slug',
           path: `${topicsPrefix}/:slug`,
           file: resolve('./runtime/pages/topics/[slug].vue'),
         })
       }
       if (contributorsEnabled) {
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'contributors',
           path: contributorsPrefix,
           file: resolve('./runtime/pages/contributors/index.vue'),
         })
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'contributors-slug',
           path: `${contributorsPrefix}/:slug`,
           file: resolve('./runtime/pages/contributors/[slug].vue'),
@@ -336,12 +340,17 @@ export default defineNuxtModule<ModuleOptions>().with({
       }
 
       if (docsEnabled) {
-        pages.unshift({
+        unshiftPageIfMissing(pages, {
           name: 'docs',
           path: `${docsPrefix}/:slug(.*)*`,
           file: resolve('./runtime/pages/docs/[...slug].vue'),
         })
       }
+    })
+
+    // Also strip @nuxtify/pages placeholder slug route if an older @nuxtify/pages registered it after @nuxtify/cms
+    _nuxt.hook('pages:resolved', (pages) => {
+      removeNuxtifyPagesDynamicSlug(pages)
     })
   },
 })

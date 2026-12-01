@@ -53,9 +53,11 @@ describe('cms module enabled flags and sitemap exclusions', () => {
   const createMockNuxt = (
     customOptions: Partial<MockNuxtOptions> = {},
     imports: MockImport[] = [],
+    initialPages: NuxtPage[] = [],
   ) => {
-    const pages: NuxtPage[] = []
+    const pages: NuxtPage[] = [...initialPages]
     const afterParseHooks: Array<(ctx: AfterParsePayload) => void> = []
+    const pagesResolvedHooks: Array<(pages: NuxtPage[]) => void> = []
     const nuxt: MockNuxt = {
       version: '4.0.0',
       options: {
@@ -70,6 +72,9 @@ describe('cms module enabled flags and sitemap exclusions', () => {
         if (name === 'pages:extend') {
           (cb as (pages: NuxtPage[]) => void)(pages)
         }
+        else if (name === 'pages:resolved') {
+          pagesResolvedHooks.push(cb as (pages: NuxtPage[]) => void)
+        }
         else if (name === 'imports:extend') {
           (cb as (imports: MockImport[]) => void)(imports)
         }
@@ -79,7 +84,7 @@ describe('cms module enabled flags and sitemap exclusions', () => {
       },
       callHook: async () => {},
     }
-    return { nuxt, pages, imports, afterParseHooks }
+    return { nuxt, pages, imports, afterParseHooks, pagesResolvedHooks }
   }
 
   it('disables notes and tags by default while enabling all other routes', async () => {
@@ -470,5 +475,127 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     expect(futureEpisode.publishedAt).toBe('2099-01-01T17:00:00.000Z')
     expect(futureEpisode.sitemap).toBe(false)
     expect(futureEpisode.robots).toBe(false)
+  })
+
+  it('skips registering CMS routes when host app defines page overrides', async () => {
+    const appTopicsSlug: NuxtPage = {
+      name: 'topics-slug',
+      path: '/topics/:slug()',
+      file: '/app/pages/topics/[slug].vue',
+    }
+    const appContributorsSlug: NuxtPage = {
+      name: 'contributors-slug',
+      path: '/contributors/:slug()',
+      file: '/app/pages/contributors/[slug].vue',
+    }
+    const { nuxt, pages } = createMockNuxt({}, [], [appTopicsSlug, appContributorsSlug])
+
+    await runModule({}, nuxt as unknown as Nuxt)
+
+    const topicsSlugRoutes = pages.filter(p => p.name === 'topics-slug')
+    const contributorsSlugRoutes = pages.filter(p => p.name === 'contributors-slug')
+    expect(topicsSlugRoutes).toEqual([appTopicsSlug])
+    expect(contributorsSlugRoutes).toEqual([appContributorsSlug])
+    expect(pages.some(p => p.file?.includes('runtime/pages/topics/[slug].vue'))).toBe(false)
+    expect(pages.some(p => p.file?.includes('runtime/pages/contributors/[slug].vue'))).toBe(false)
+
+    // Non-overridden sibling index pages are still registered
+    expect(pages.some(p => p.name === 'topics' && p.file?.includes('runtime/pages/topics/index.vue'))).toBe(true)
+    expect(pages.some(p => p.name === 'contributors' && p.file?.includes('runtime/pages/contributors/index.vue'))).toBe(true)
+  })
+
+  it('detects host app overrides nested inside parent route children', async () => {
+    const nestedTopics: NuxtPage = {
+      path: '/topics',
+      file: '/app/pages/topics.vue',
+      children: [
+        {
+          name: 'topics',
+          path: '',
+          file: '/app/pages/topics/index.vue',
+        },
+        {
+          name: 'topics-slug',
+          path: ':slug()',
+          file: '/app/pages/topics/[slug].vue',
+        },
+      ],
+    }
+    const { nuxt, pages } = createMockNuxt({}, [], [nestedTopics])
+
+    await runModule({}, nuxt as unknown as Nuxt)
+
+    expect(pages.some(p => p.file?.includes('runtime/pages/topics/index.vue'))).toBe(false)
+    expect(pages.some(p => p.file?.includes('runtime/pages/topics/[slug].vue'))).toBe(false)
+  })
+
+  it('detects overrides using custom routePrefix and docs catch-all routes', async () => {
+    const customPages: NuxtPage[] = [
+      {
+        name: 'categories-slug',
+        path: '/categories/:slug()',
+        file: '/app/pages/categories/[slug].vue',
+      },
+      {
+        name: 'handbook-slug',
+        path: '/handbook/:slug(.*)*',
+        file: '/app/pages/handbook/[...slug].vue',
+      },
+      {
+        name: 'articles-numeric',
+        path: '/articles/:id(\\d+)',
+        file: '/app/pages/articles/[id].vue',
+      },
+    ]
+    const { nuxt, pages } = createMockNuxt({}, [], customPages)
+
+    await runModule({
+      content: {
+        topics: { routePrefix: '/categories' },
+        docs: { routePrefix: '/handbook' },
+      },
+    }, nuxt as unknown as Nuxt)
+
+    // Custom routePrefix overrides skip CMS runtime pages even when Nuxt route names differ
+    expect(pages.some(p => p.file?.includes('runtime/pages/topics/[slug].vue'))).toBe(false)
+    expect(pages.some(p => p.file?.includes('runtime/pages/docs/[...slug].vue'))).toBe(false)
+    // Non-overridden custom prefix index page is still registered
+    expect(pages.some(p => p.name === 'topics' && p.path === '/categories')).toBe(true)
+    // Constrained regex param does not suppress unconstrained articles/:slug
+    expect(pages.some(p => p.name === 'articles-slug' && p.file?.includes('runtime/pages/articles/[slug].vue'))).toBe(true)
+  })
+
+  it('replaces @nuxtify/pages DynamicSlug placeholder regardless of module order and respects host slug override', async () => {
+    const nuxtifyPagesSlug: NuxtPage = {
+      name: 'slug',
+      path: '/:slug?',
+      file: '/project/node_modules/@nuxtify/pages/dist/runtime/pages/DynamicSlug.vue',
+    }
+
+    // Case 1: @nuxtify/pages ran before @nuxtify/cms, no host override
+    const { nuxt: nuxt1, pages: pages1 } = createMockNuxt({}, [], [nuxtifyPagesSlug])
+    await runModule({}, nuxt1 as unknown as Nuxt)
+    expect(pages1.some(p => p.file?.includes('DynamicSlug.vue'))).toBe(false)
+    expect(pages1.some(p => p.name === 'slug' && p.file?.includes('runtime/pages/[...slug].vue'))).toBe(true)
+
+    // Case 2: @nuxtify/pages ran before @nuxtify/cms AND host defines pages/[...slug].vue
+    const hostSlug: NuxtPage = {
+      name: 'slug',
+      path: '/:slug(.*)*',
+      file: '/app/pages/[...slug].vue',
+    }
+    const { nuxt: nuxt2, pages: pages2 } = createMockNuxt({}, [], [nuxtifyPagesSlug, hostSlug])
+    await runModule({}, nuxt2 as unknown as Nuxt)
+    expect(pages2.some(p => p.file?.includes('DynamicSlug.vue'))).toBe(false)
+    expect(pages2.some(p => p.file?.includes('runtime/pages/[...slug].vue'))).toBe(false)
+    expect(pages2.filter(p => p.name === 'slug')).toEqual([hostSlug])
+
+    // Case 3: older @nuxtify/pages registers DynamicSlug.vue after @nuxtify/cms
+    const { nuxt: nuxt3, pages: pages3, pagesResolvedHooks } = createMockNuxt()
+    await runModule({}, nuxt3 as unknown as Nuxt)
+    pages3.unshift({ ...nuxtifyPagesSlug })
+    pagesResolvedHooks.forEach(hook => hook(pages3))
+    expect(pages3.some(p => p.file?.includes('DynamicSlug.vue'))).toBe(false)
+    expect(pages3.some(p => p.name === 'slug' && p.file?.includes('runtime/pages/[...slug].vue'))).toBe(true)
   })
 })
