@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.1
+
+[compare changes](https://github.com/nuxtify-dev/cms/compare/v0.4.0...v0.4.1)
+
+### 🩹 Fixes
+
+- Preserve Nuxt context across awaits in public collection queries ([ec8b2ed](https://github.com/nuxtify-dev/cms/commit/ec8b2ed))
+
 ## v0.4.0
 
 [compare changes](https://github.com/nuxtify-dev/cms/compare/v0.3.1...v0.4.0)
