@@ -1,7 +1,7 @@
 import type { Collections } from '@nuxt/content'
 import type { ModuleOptions } from '../types/module'
 import { shouldFilterScheduledCollection } from '../utils/scheduling'
-import { queryCollection, useAppConfig } from '#imports'
+import { queryCollection, tryUseNuxtApp, useAppConfig } from '#imports'
 
 export interface UsePublicCollectionOptions {
   /**
@@ -19,7 +19,9 @@ export const usePublicCollection = <T extends keyof Collections>(
   if (!import.meta.dev) {
     query.where('draft', '=', false)
 
-    const scheduledCollections = (useAppConfig().nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+    const scheduledCollections = tryUseNuxtApp()
+      ? (useAppConfig().nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+      : undefined
     if (shouldFilterScheduledCollection(String(collection), scheduledCollections, options?.filterScheduled)) {
       const nowIso = new Date().toISOString()
       query.orWhere(group =>

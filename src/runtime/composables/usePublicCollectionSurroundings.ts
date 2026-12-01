@@ -3,7 +3,7 @@ import type { PublicCollectionChainablePromise } from '../types/content'
 import type { ModuleOptions } from '../types/module'
 import { shouldFilterScheduledCollection } from '../utils/scheduling'
 import type { UsePublicCollectionOptions } from './usePublicCollection'
-import { queryCollectionItemSurroundings, useAppConfig } from '#imports'
+import { queryCollectionItemSurroundings, tryUseNuxtApp, useAppConfig } from '#imports'
 
 export type UsePublicCollectionSurroundingsOptions<T extends keyof PageCollections> = SurroundOptions<keyof PageCollections[T]> & UsePublicCollectionOptions
 
@@ -21,7 +21,9 @@ export function usePublicCollectionSurroundings<T extends keyof PageCollections>
   if (!import.meta.dev) {
     query.where('draft' as keyof PageCollections[T], '=', false)
 
-    const scheduledCollections = (useAppConfig().nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+    const scheduledCollections = tryUseNuxtApp()
+      ? (useAppConfig().nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+      : undefined
     if (shouldFilterScheduledCollection(String(collection), scheduledCollections, filterScheduled)) {
       const nowIso = new Date().toISOString()
       query.orWhere(group =>

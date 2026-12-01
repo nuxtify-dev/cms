@@ -4,19 +4,6 @@ import { useNuxtifyConfig } from './nuxtify'
 import { usePublicCollection } from './usePublicCollection'
 import { useAsyncData } from '#imports'
 
-const fetchContributor = async (authorSlug: string | undefined, contributorsPrefix: string) => {
-  if (!authorSlug) return null
-
-  const direct = await usePublicCollection('contributors')
-    .path(`${contributorsPrefix}/${authorSlug}`)
-    .first()
-  if (direct) return direct
-
-  return await usePublicCollection('contributors')
-    .where('stem', 'LIKE', `%/${authorSlug}`)
-    .first()
-}
-
 export const useContributor = (slug: MaybeRefOrGetter<string | undefined>) => {
   const nuxtifyConfig = useNuxtifyConfig()
   const contributorsPrefix = normalizePrefix(nuxtifyConfig.content?.contributors?.routePrefix, '/contributors')
@@ -24,7 +11,22 @@ export const useContributor = (slug: MaybeRefOrGetter<string | undefined>) => {
 
   return useAsyncData(
     `contributor-${authorSlug || 'none'}`,
-    () => fetchContributor(authorSlug, contributorsPrefix),
+    async (nuxtApp) => {
+      if (!authorSlug) return null
+
+      const direct = await nuxtApp.runWithContext(() =>
+        usePublicCollection('contributors')
+          .path(`${contributorsPrefix}/${authorSlug}`)
+          .first(),
+      )
+      if (direct) return direct
+
+      return await nuxtApp.runWithContext(() =>
+        usePublicCollection('contributors')
+          .where('stem', 'LIKE', `%/${authorSlug}`)
+          .first(),
+      )
+    },
     {
       immediate: Boolean(authorSlug),
     },

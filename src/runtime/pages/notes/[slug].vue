@@ -23,13 +23,17 @@ const slug = route.params.slug as string
 const notesPrefix = normalizePrefix(nuxtifyConfig.content?.notes?.routePrefix, '/notes')
 
 // Fetch note
-const { data: note } = await useAsyncData(`note-${route.path}`, async () => {
-  const direct = await usePublicCollection('notes').path(route.path).first()
+const { data: note } = await useAsyncData(`note-${route.path}`, async (nuxtApp) => {
+  const direct = await nuxtApp.runWithContext(() =>
+    usePublicCollection('notes').path(route.path).first(),
+  )
   if (direct) return direct
 
-  return await usePublicCollection('notes')
-    .where('stem', 'LIKE', `%/${slug}`)
-    .first()
+  return await nuxtApp.runWithContext(() =>
+    usePublicCollection('notes')
+      .where('stem', 'LIKE', `%/${slug}`)
+      .first(),
+  )
 })
 
 if (!note.value) {

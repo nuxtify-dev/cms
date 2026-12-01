@@ -30,13 +30,17 @@ const articlesPrefix = normalizePrefix(articlesConfig.value?.routePrefix, '/arti
 const topicsPrefix = normalizePrefix(nuxtifyConfig.content?.topics?.routePrefix, '/topics')
 const topicsEnabled = nuxtifyConfig.content?.topics?.enabled !== false
 
-const { data: article } = await useAsyncData(`article-${route.path}`, async () => {
-  const direct = await usePublicCollection('articles').path(route.path).first()
+const { data: article } = await useAsyncData(`article-${route.path}`, async (nuxtApp) => {
+  const direct = await nuxtApp.runWithContext(() =>
+    usePublicCollection('articles').path(route.path).first(),
+  )
   if (direct) return direct
 
-  return await usePublicCollection('articles')
-    .where('stem', 'LIKE', `%/${slug}`)
-    .first()
+  return await nuxtApp.runWithContext(() =>
+    usePublicCollection('articles')
+      .where('stem', 'LIKE', `%/${slug}`)
+      .first(),
+  )
 })
 if (!article.value) {
   throw createError({ status: 404, statusText: 'Article not found', fatal: import.meta.client })

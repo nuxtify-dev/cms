@@ -15,13 +15,17 @@ const nuxtifyConfig = useNuxtifyConfig()
 const route = useRoute()
 const slug = route.params.slug as string
 
-const { data: topic } = await useAsyncData(`topic-${route.path}`, async () => {
-  const direct = await usePublicCollection('topics').path(route.path).first()
+const { data: topic } = await useAsyncData(`topic-${route.path}`, async (nuxtApp) => {
+  const direct = await nuxtApp.runWithContext(() =>
+    usePublicCollection('topics').path(route.path).first(),
+  )
   if (direct) return direct
 
-  return await usePublicCollection('topics')
-    .where('stem', 'LIKE', `%/${slug}`)
-    .first()
+  return await nuxtApp.runWithContext(() =>
+    usePublicCollection('topics')
+      .where('stem', 'LIKE', `%/${slug}`)
+      .first(),
+  )
 })
 if (!topic.value) {
   throw createError({ status: 404, statusText: 'Topic not found', fatal: import.meta.client })
@@ -29,12 +33,14 @@ if (!topic.value) {
 
 const articlesEnabled = nuxtifyConfig.content?.articles?.enabled !== false
 
-const { data: articles } = await useAsyncData(`articles-in-${slug}`, async () => {
+const { data: articles } = await useAsyncData(`articles-in-${slug}`, async (nuxtApp) => {
   if (!articlesEnabled) return []
-  return await usePublicCollection('articles')
-    .where('topics', 'LIKE', `%${slug}%`)
-    .order('publishedAt', 'DESC')
-    .all()
+  return await nuxtApp.runWithContext(() =>
+    usePublicCollection('articles')
+      .where('topics', 'LIKE', `%${slug}%`)
+      .order('publishedAt', 'DESC')
+      .all(),
+  )
 })
 
 // SEO

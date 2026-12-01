@@ -3,7 +3,7 @@ import type { PublicCollectionChainablePromise } from '../types/content'
 import type { ModuleOptions } from '../types/module'
 import { shouldFilterScheduledCollection } from '../utils/scheduling'
 import type { UsePublicCollectionOptions } from './usePublicCollection'
-import { queryCollectionNavigation, useAppConfig } from '#imports'
+import { queryCollectionNavigation, tryUseNuxtApp, useAppConfig } from '#imports'
 
 /**
  * Wrapper around `@nuxt/content`'s `queryCollectionNavigation` that excludes draft items
@@ -19,7 +19,9 @@ export function usePublicCollectionNavigation<T extends keyof PageCollections>(
     // `.where` expects a field key; `draft` exists on all `@nuxtify/cms` page collections.
     query.where('draft' as keyof PageCollections[T], '=', false)
 
-    const scheduledCollections = (useAppConfig().nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+    const scheduledCollections = tryUseNuxtApp()
+      ? (useAppConfig().nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+      : undefined
     if (shouldFilterScheduledCollection(String(collection), scheduledCollections, options?.filterScheduled)) {
       const nowIso = new Date().toISOString()
       query.orWhere(group =>

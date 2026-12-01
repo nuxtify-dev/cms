@@ -25,13 +25,17 @@ const contributorsPrefix = normalizePrefix(nuxtifyConfig.content?.contributors?.
 const route = useRoute()
 const slug = route.params.slug as string
 
-const { data: contributor } = await useAsyncData(`contributor-${route.path}`, async () => {
-  const direct = await usePublicCollection('contributors').path(route.path).first()
+const { data: contributor } = await useAsyncData(`contributor-${route.path}`, async (nuxtApp) => {
+  const direct = await nuxtApp.runWithContext(() =>
+    usePublicCollection('contributors').path(route.path).first(),
+  )
   if (direct) return direct
 
-  return await usePublicCollection('contributors')
-    .where('stem', 'LIKE', `%/${slug}`)
-    .first()
+  return await nuxtApp.runWithContext(() =>
+    usePublicCollection('contributors')
+      .where('stem', 'LIKE', `%/${slug}`)
+      .first(),
+  )
 })
 
 if (!contributor.value) {
@@ -40,12 +44,14 @@ if (!contributor.value) {
 
 const articlesEnabled = nuxtifyConfig.content?.articles?.enabled !== false
 
-const { data: articles } = await useAsyncData(`articles-by-${slug}`, async () => {
+const { data: articles } = await useAsyncData(`articles-by-${slug}`, async (nuxtApp) => {
   if (!articlesEnabled) return []
-  return await usePublicCollection('articles')
-    .where('author', '=', slug)
-    .order('publishedAt', 'DESC')
-    .all()
+  return await nuxtApp.runWithContext(() =>
+    usePublicCollection('articles')
+      .where('author', '=', slug)
+      .order('publishedAt', 'DESC')
+      .all(),
+  )
 })
 
 // SEO

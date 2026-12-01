@@ -43,18 +43,20 @@ const contentPath = computed(() => toDocsContentPath(currentPath.value, docsPref
 
 const { data: rawNavigation } = await useAsyncData(
   'docs-navigation',
-  () => usePublicCollectionNavigation('docs', ['icon']),
+  nuxtApp => nuxtApp.runWithContext(() => usePublicCollectionNavigation('docs', ['icon'])),
 )
 
 const navTree = computed(() => unwrapDocsNavigationRoot(rawNavigation.value || [], docsPrefix.value))
 
 const { data: pageState } = await useAsyncData(
   () => `doc-${currentPath.value}`,
-  async () => {
+  async (nuxtApp) => {
     const candidatePaths = Array.from(new Set([contentPath.value, currentPath.value]))
-    const matches = await usePublicCollection('docs')
-      .where('path', 'IN', candidatePaths)
-      .all()
+    const matches = await nuxtApp.runWithContext(() =>
+      usePublicCollection('docs')
+        .where('path', 'IN', candidatePaths)
+        .all(),
+    )
 
     const preferred = matches.find(
       item => !isNavigationMetaItem(item) && normalizeDocRoutePath(item.path) === contentPath.value,
@@ -63,7 +65,9 @@ const { data: pageState } = await useAsyncData(
     if (preferred) {
       const shouldLoadPrevNext = docsConfig.value?.prevNext?.enabled !== false && preferred.prevNext !== false
       const rawSurround = shouldLoadPrevNext
-        ? await usePublicCollectionSurroundings('docs', preferred.path, { fields: ['description'] })
+        ? await nuxtApp.runWithContext(() =>
+            usePublicCollectionSurroundings('docs', preferred.path, { fields: ['description'] }),
+          )
         : [null, null]
 
       return {

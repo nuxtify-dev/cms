@@ -7,6 +7,7 @@ import {
   buildFaqSchemaNodes,
 } from '../../src/runtime/utils/seo'
 import { useContributor } from '../../src/runtime/composables/useContributor'
+import { tryUseNuxtApp } from '#imports'
 
 const { mockFirst, mockWhere, mockPath, mockUsePublicCollection } = vi.hoisted(() => {
   const mockFirst = vi.fn()
@@ -253,8 +254,16 @@ describe('schema composables', () => {
   })
 
   describe('useContributor', () => {
-    it('queries the configured contributorsPrefix and falls back to stem LIKE lookup', async () => {
+    it('queries the configured contributorsPrefix and falls back to stem LIKE lookup with Nuxt context preserved', async () => {
       const fallbackContributor = createMockContributor({ path: '/team/jane-doe' })
+      const hadNuxtContext: boolean[] = []
+      mockUsePublicCollection.mockImplementation(() => {
+        hadNuxtContext.push(Boolean(tryUseNuxtApp()))
+        return {
+          path: mockPath,
+          where: mockWhere,
+        }
+      })
       mockFirst
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(fallbackContributor)
@@ -263,6 +272,7 @@ describe('schema composables', () => {
 
       expect(mockPath).toHaveBeenCalledWith('/team/jane-doe')
       expect(mockWhere).toHaveBeenCalledWith('stem', 'LIKE', '%/jane-doe')
+      expect(hadNuxtContext).toEqual([true, true])
       expect(data.value).toEqual(fallbackContributor)
     })
   })
