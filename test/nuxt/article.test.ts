@@ -4,7 +4,7 @@ import { defineComponent, h } from 'vue'
 import ArticleMobileToc from '../../src/runtime/components/article/ArticleMobileToc.vue'
 import ArticleTitle from '../../src/runtime/components/article/ArticleTitle.vue'
 import PageToc from '../../src/runtime/components/page/PageToc.vue'
-import { articleSchema } from '../../src/runtime/utils/contentSchemas'
+import { articleSchema } from '../../src/content'
 import { isTocEnabled } from '../../src/runtime/utils/toc/rail'
 
 const createSlotStub = (tag = 'div') => defineComponent({

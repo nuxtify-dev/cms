@@ -6,7 +6,7 @@ import {
   topicSchema,
   noteSchema,
   docSchema,
-} from '../src/runtime/utils/contentSchemas'
+} from '../src/content'
 
 export default defineContentConfig({
   collections: {

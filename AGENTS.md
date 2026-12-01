@@ -85,7 +85,7 @@ The key commands specified in `package.json` are:
 Located in `src/runtime/composables/usePublicCollection.ts`, this wraps `@nuxt/content`'s `queryCollection(collection)` and filters out draft content when running in production (`import.meta.env.PROD`), guaranteeing draft articles are not exposed to public users. Similarly, `usePublicCollectionNavigation` and `usePublicCollectionSurroundings` wrap `@nuxt/content`'s navigation and surroundings queries with production draft filtering.
 
 ### 2. Content Schemas
-Schemas are built with Zod in `src/runtime/utils/contentSchemas.ts` merging standard SEO settings (`defineRobotsSchema`, `defineSitemapSchema`, `defineSchemaOrgSchema`):
+Schemas are built with Zod in `src/content.ts` (exported via `@nuxtify/cms/content`) merging standard SEO settings (`defineRobotsSchema`, `defineSitemapSchema`, `defineSchemaOrgSchema`):
 - `pageSchema`
 - `contributorSchema`
 - `articleSchema`

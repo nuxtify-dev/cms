@@ -8,7 +8,7 @@ import type {
   topicSchema,
   noteSchema,
   docSchema,
-} from '../runtime/utils/contentSchemas'
+} from '../content'
 
 export type Image = z.infer<typeof imageSchema>
 

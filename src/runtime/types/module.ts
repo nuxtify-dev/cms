@@ -1,7 +1,6 @@
 import type { ModuleOptions as PagesModuleOptions } from '@nuxtify/pages'
-import type { ArticleSchemaType } from '../utils/contentSchemas'
 
-export type { ArticleSchemaType }
+export type ArticleSchemaType = 'Article' | 'BlogPosting' | 'NewsArticle' | 'TechArticle' | 'SocialMediaPosting'
 
 export interface CmsModuleOptions {
   /**

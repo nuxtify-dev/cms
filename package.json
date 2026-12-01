@@ -18,6 +18,10 @@
     ".": {
       "types": "./dist/types.d.mts",
       "import": "./dist/module.mjs"
+    },
+    "./content": {
+      "types": "./dist/content.d.mts",
+      "import": "./dist/content.mjs"
     }
   },
   "main": "./dist/module.mjs",
@@ -26,8 +30,21 @@
     "*": {
       ".": [
         "./dist/types.d.mts"
+      ],
+      "content": [
+        "./dist/content.d.mts"
       ]
     }
+  },
+  "unbuild": {
+    "entries": [
+      "src/content"
+    ],
+    "externals": [
+      "@nuxtjs/robots/content",
+      "@nuxtjs/sitemap/content",
+      "nuxt-schema-org/content"
+    ]
   },
   "files": [
     "dist"

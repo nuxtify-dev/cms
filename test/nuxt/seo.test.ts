@@ -8,7 +8,7 @@ import {
   normalizeSchemaImage,
   stripMarkdown,
 } from '../../src/runtime/utils/seo'
-import { articleSchemaTypeEnum } from '../../src/runtime/utils/contentSchemas'
+import { articleSchemaTypeEnum } from '../../src/content'
 
 describe('seo utilities', () => {
   describe('getBreadcrumbsSchema', () => {

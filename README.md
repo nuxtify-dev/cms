@@ -120,7 +120,35 @@ export default defineNuxtConfig({
 
 Read the [📖 documentation](https://nuxtify.dev/docs) for a complete guide on how to configure and use this module.
 
-### 3. Start building!
+### 3. Configure content collections
+
+Import the built-in Zod schemas from `@nuxtify/cms/content` in your `content.config.ts`:
+
+```ts
+// content.config.ts
+import { defineCollection, defineContentConfig } from '@nuxt/content'
+import {
+  articleSchema,
+  contributorSchema,
+  docSchema,
+  noteSchema,
+  pageSchema,
+  topicSchema,
+} from '@nuxtify/cms/content'
+
+export default defineContentConfig({
+  collections: {
+    pages: defineCollection({ type: 'page', source: '*.md', schema: pageSchema }),
+    articles: defineCollection({ type: 'page', source: 'articles/*.md', schema: articleSchema }),
+    contributors: defineCollection({ type: 'page', source: 'contributors/*.md', schema: contributorSchema }),
+    topics: defineCollection({ type: 'page', source: 'topics/*.md', schema: topicSchema }),
+    notes: defineCollection({ type: 'page', source: 'notes/*.md', schema: noteSchema }),
+    docs: defineCollection({ type: 'page', source: 'docs/**', schema: docSchema }),
+  },
+})
+```
+
+### 4. Start building!
 
 Develop and [deploy](https://nuxt.com/docs/getting-started/deployment) your Nuxt app like any other.
 

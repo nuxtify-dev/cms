@@ -119,7 +119,15 @@ const { data: upcoming } = await useAsyncData('upcoming', () => {
     .all()
 })`
 
-const configSchemaExample = `// content.config.ts - Automatic schema configuration
+const configSchemaExample = `// content.config.ts
+import { defineCollection, defineContentConfig } from '@nuxt/content'
+import {
+  articleSchema,
+  contributorSchema,
+  noteSchema,
+  topicSchema,
+} from '@nuxtify/cms/content'
+
 export default defineContentConfig({
   collections: {
     articles: defineCollection({

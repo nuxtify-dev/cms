@@ -321,12 +321,12 @@ describe('cms module enabled flags and sitemap exclusions', () => {
   it('assigns lower priority (-10) to @nuxtify/cms runtime auto-imports so host app overrides win', async () => {
     const { resolve } = createResolver(import.meta.url)
     const runtimeComposable = resolve('../../src/runtime/composables/usePublicCollection.ts')
-    const runtimeUtil = resolve('../../src/runtime/utils/contentSchemas.ts')
+    const runtimeUtil = resolve('../../src/runtime/utils/routes.ts')
     const appComposable = resolve('../../playground/app/composables/usePublicCollection.ts')
     const imports: MockImport[] = [
       { name: 'usePublicCollection', from: appComposable, priority: 0 },
       { name: 'usePublicCollection', from: runtimeComposable },
-      { name: 'pageSchema', from: runtimeUtil },
+      { name: 'normalizePrefix', from: runtimeUtil },
     ]
     const { nuxt } = createMockNuxt({}, imports)
 
