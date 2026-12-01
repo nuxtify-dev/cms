@@ -160,6 +160,21 @@ export const episodeSchema = z.object({
 }).merge(createSeoSchema('episodes'))
 ```
 
+Alternatively, extend `pageSchema` to inherit the standard page fields alongside your custom properties:
+
+```ts
+import { createSeoSchema } from '@nuxtify/cms/content'
+import { z } from 'zod'
+import { pageSchema } from '@nuxtify/cms/content'
+
+export const episodeSchema = pageSchema.extend({
+  episodeNumber: z.number(),
+  season: z.number().optional(),
+  episodeType: z.enum(['full', 'trailer', 'bonus']).default('full'),
+  // More props
+})
+```
+
 ### 4. Start building!
 
 Develop and [deploy](https://nuxt.com/docs/getting-started/deployment) your Nuxt app like any other.
