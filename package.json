@@ -1,7 +1,21 @@
 {
   "name": "@nuxtify/cms",
   "version": "0.4.2",
-  "description": "Nuxtify CMS module powered by Nuxt.",
+  "description": "File-based CMS for Nuxt & Vuetify powered by Nuxt Content, Nuxt SEO, Zod schemas, and MDC blocks.",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "nuxtify",
+    "cms",
+    "nuxt-content",
+    "nuxt-seo",
+    "vuetify",
+    "markdown",
+    "mdc",
+    "blog",
+    "docs",
+    "typescript"
+  ],
   "homepage": "https://nuxtify.dev",
   "author": "Nuxtify.dev <hello@nuxtify.dev>",
   "funding": "https://github.com/sponsors/davidstackio",
