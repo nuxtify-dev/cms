@@ -11,7 +11,7 @@ seo:
 ---
 
 ## What is Nuxtify?
-Nuxtify helps independent web developers **ship weirdly fast**. Nuxtify handles the boilerplate—from content management to SEO optimization—so you can focus on building unique features and telling your story.
+Nuxtify is the website framework for humans and AI agents. It keeps layout, content, and technical SEO plumbing inside versioned Nuxt modules so you can focus on building unique features and telling your story.
 
 ## Who's behind Nuxtify?
 Nuxtify is an open-source, self-funded project founded by me, [David Stack](https://github.com/davidstackio).
@@ -21,7 +21,7 @@ I do all the development, design, and marketing myself.
 ## What's the plan for Nuxtify?
 In the age of generative media, having the ability to write "more code" is no longer an advantage (or even desirable).
 
-**My vision for Nuxtify is to be a solid foundation for web developers to build more web experiences in a fraction of the time.**
+**My vision for Nuxtify is to be a reliable, upgradeable foundation for humans and AI agents to build maintainable web experiences.**
 
 As a web developer myself, I wanted to build something that I _loved_ using. I've tried dozens of frameworks, but none of them really "clicked".
 
@@ -30,7 +30,7 @@ So I built my own 🙃
 **And now I'm sharing it with you.**
 
 ## How can I use Nuxtify as a web developer?
-My goal is to make creating and sharing websites and apps as easy and fast as possible. All while maintaining professional-level quality.
+My goal is to make creating and maintaining websites and apps straightforward—while keeping professional-level quality.
 
 This frees up your time to focus on the things that actually matter—your content, your community, and your unique vision.
 
