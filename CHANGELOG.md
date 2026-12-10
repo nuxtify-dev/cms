@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.4.3
+
+[compare changes](https://github.com/nuxtify-dev/cms/compare/v0.4.2...v0.4.3)
+
+### 🚀 Enhancements
+
+- Add ProsePre component ([ed1ee36](https://github.com/nuxtify-dev/cms/commit/ed1ee36))
+- Add ProseCode component ([ef11f60](https://github.com/nuxtify-dev/cms/commit/ef11f60))
+- **docs:** Add configurable lastUpdated ([c2a0a23](https://github.com/nuxtify-dev/cms/commit/c2a0a23))
+
+### 🩹 Fixes
+
+- HtmlValidate in @nuxt/hints ([8b8c12c](https://github.com/nuxtify-dev/cms/commit/8b8c12c))
+- **ui:** Remove toc fade ([1fdb680](https://github.com/nuxtify-dev/cms/commit/1fdb680))
+- **styles:** Define default line-clamp ([534156c](https://github.com/nuxtify-dev/cms/commit/534156c))
+
+### 📖 Documentation
+
+- Add example extending pageSchema ([665af0e](https://github.com/nuxtify-dev/cms/commit/665af0e))
+- Fix page schema example ([9b0b857](https://github.com/nuxtify-dev/cms/commit/9b0b857))
+- Revamp README with CMS features, Nuxt SEO/Content, and docs links ([7d16423](https://github.com/nuxtify-dev/cms/commit/7d16423))
+- Positioning overhaul ([1a405a5](https://github.com/nuxtify-dev/cms/commit/1a405a5))
+
+### 🏡 Chore
+
+- **pkg:** Update description and add keywords ([3078e68](https://github.com/nuxtify-dev/cms/commit/3078e68))
+
 ## v0.4.2
 
 [compare changes](https://github.com/nuxtify-dev/cms/compare/v0.4.1...v0.4.2)
