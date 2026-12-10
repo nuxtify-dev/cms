@@ -110,6 +110,10 @@ export default defineNuxtModule<ModuleOptions>().with({
         prevNext: {
           enabled: true,
         },
+        lastUpdated: {
+          enabled: true,
+          label: 'Last updated',
+        },
       },
     },
   },

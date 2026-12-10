@@ -1,6 +1,7 @@
 import type { ContentNavigationItem } from '@nuxt/content'
 import type { BreadcrumbItem } from '../../types/link'
 import { isNavigationMetaItem, normalizePrefix } from './routes'
+import { parsePublishedAt } from './scheduling'
 
 export interface DocCategoryTab {
   title: string
@@ -279,4 +280,17 @@ export function rewriteDocsSurroundings(
     : null
 
   return [prev, next]
+}
+
+/**
+ * Resolves the display timestamp for a documentation page, preferring a valid
+ * `updatedAt` value and falling back to `publishedAt`.
+ */
+export function resolveDocLastUpdated(
+  doc?: { updatedAt?: string | Date, publishedAt?: string | Date } | null,
+): string | Date | undefined {
+  if (!doc) return undefined
+  if (parsePublishedAt(doc.updatedAt)) return doc.updatedAt
+  if (parsePublishedAt(doc.publishedAt)) return doc.publishedAt
+  return undefined
 }

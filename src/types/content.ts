@@ -34,10 +34,11 @@ export interface Note extends PageCollectionItemBase, Omit<z.infer<typeof noteSc
   draft?: boolean
 }
 
-export interface Doc extends PageCollectionItemBase, Omit<z.infer<typeof docSchema>, 'draft' | 'toc' | 'prevNext'> {
+export interface Doc extends PageCollectionItemBase, Omit<z.infer<typeof docSchema>, 'draft' | 'toc' | 'prevNext' | 'lastUpdated'> {
   draft?: boolean
   toc?: boolean
   prevNext?: boolean
+  lastUpdated?: boolean
 }
 
 declare module '@nuxt/content' {

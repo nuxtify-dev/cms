@@ -129,6 +129,7 @@ export const docSchema = z.object({
   image: imageSchema.optional(),
   toc: z.boolean().default(true),
   prevNext: z.boolean().default(true),
+  lastUpdated: z.boolean().default(true),
   draft: z.boolean().default(false),
   schemaType: articleSchemaTypeEnum.optional(),
 }).merge(createSeoSchema('docs'))

@@ -80,6 +80,10 @@ export interface CmsModuleOptions {
       prevNext?: {
         enabled?: boolean
       }
+      lastUpdated?: {
+        enabled?: boolean
+        label?: string
+      }
     }
   }
 }

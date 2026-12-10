@@ -111,6 +111,10 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     })
     expect((nuxt.options.appConfig.nuxtify?.content?.notes as { schemaType?: string } | undefined)?.schemaType).toBe('BlogPosting')
     expect((nuxt.options.appConfig.nuxtify?.content?.docs as { schemaType?: string } | undefined)?.schemaType).toBe('TechArticle')
+    expect((nuxt.options.appConfig.nuxtify?.content?.docs as { lastUpdated?: { enabled?: boolean, label?: string } } | undefined)?.lastUpdated).toEqual({
+      enabled: true,
+      label: 'Last updated',
+    })
     expect(JSON.stringify(nuxt.options.plugins)).toContain('brandFallback')
 
     expect(nuxt.options.sitemap.exclude).toEqual(['/notes', '/notes/**', '/tags', '/tags/**'])

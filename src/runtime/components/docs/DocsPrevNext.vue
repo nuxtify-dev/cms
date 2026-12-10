@@ -18,7 +18,7 @@ function getDescription(item: ContentNavigationItem): string {
   <nav
     v-if="prev || next"
     aria-label="Documentation pagination"
-    class="docs-prev-next mt-10"
+    class="docs-prev-next mt-8"
   >
     <v-divider class="mb-6" />
 

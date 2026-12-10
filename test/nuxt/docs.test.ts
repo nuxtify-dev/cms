@@ -6,11 +6,13 @@ import PageToc from '../../src/runtime/components/page/PageToc.vue'
 import DocsTabs from '../../src/runtime/components/docs/DocsTabs.vue'
 import DocsSidebar from '../../src/runtime/components/docs/DocsSidebar.vue'
 import DocsTitle from '../../src/runtime/components/docs/DocsTitle.vue'
+import DocsLastUpdated from '../../src/runtime/components/docs/DocsLastUpdated.vue'
 import DocsPrevNext from '../../src/runtime/components/docs/DocsPrevNext.vue'
 import DocsMobileBar from '../../src/runtime/components/docs/DocsMobileBar.vue'
 import {
   buildDocsBreadcrumbs,
   findFirstDocLeaf,
+  resolveDocLastUpdated,
   resolveDocNavNode,
   rewriteDocsSurroundings,
   splitDocsNavigation,
@@ -68,7 +70,12 @@ const vuetifyStubs = {
       )
     },
   }),
-  'v-icon': true,
+  'v-icon': defineComponent({
+    props: { icon: { type: String, default: '' } },
+    setup(props) {
+      return () => h('span', { 'data-icon': props.icon })
+    },
+  }),
   'v-divider': true,
   'v-row': createSlotStub('div'),
   'v-col': createSlotStub('div'),
@@ -237,6 +244,16 @@ describe('docs utilities', () => {
     ], '/handbook')
     expect(prev?.path).toBe('/handbook/guide/authoring')
     expect(next).toBeNull()
+  })
+
+  it('resolves doc lastUpdated timestamp preferring valid updatedAt with fallback to publishedAt', () => {
+    expect(resolveDocLastUpdated({ updatedAt: '2026-12-10', publishedAt: '2026-01-15' })).toBe('2026-12-10')
+    expect(resolveDocLastUpdated({ publishedAt: '2026-01-15' })).toBe('2026-01-15')
+    expect(resolveDocLastUpdated({ updatedAt: '   ', publishedAt: '2026-01-15' })).toBe('2026-01-15')
+    expect(resolveDocLastUpdated({ updatedAt: 'not-a-date', publishedAt: '2026-01-15' })).toBe('2026-01-15')
+    expect(resolveDocLastUpdated({ updatedAt: 'not-a-date' })).toBeUndefined()
+    expect(resolveDocLastUpdated({})).toBeUndefined()
+    expect(resolveDocLastUpdated(null)).toBeUndefined()
   })
 })
 
@@ -522,6 +539,40 @@ describe('docs & TOC components', () => {
     expect(wrapper.find('h1').text()).toBe('Introduction')
     expect(wrapper.text()).toContain('Get Started')
     expect(wrapper.text()).toContain('Get started with Nuxtify CMS.')
+  })
+
+  it('renders DocsLastUpdated with default icon and label, supports custom labels, and hides when empty or invalid', async () => {
+    const emptyWrapper = await mountDocsComponent(DocsLastUpdated, {})
+    expect(emptyWrapper.find('.docs-last-updated').exists()).toBe(false)
+
+    const invalidWrapper = await mountDocsComponent(DocsLastUpdated, {
+      timestamp: 'not-a-date',
+    })
+    expect(invalidWrapper.find('.docs-last-updated').exists()).toBe(false)
+
+    const defaultWrapper = await mountDocsComponent(DocsLastUpdated, {
+      timestamp: '2026-12-10T12:00:00Z',
+    })
+    expect(defaultWrapper.find('.docs-last-updated').exists()).toBe(true)
+    expect(defaultWrapper.find('[data-icon="mdi-clock-outline"]').exists()).toBe(true)
+    expect(defaultWrapper.text()).toContain('Last updated:')
+    expect(defaultWrapper.find('time').exists()).toBe(true)
+
+    const customLabelWrapper = await mountDocsComponent(DocsLastUpdated, {
+      timestamp: '2026-12-10T12:00:00Z',
+      label: 'Updated on:',
+      icon: '',
+    })
+    expect(customLabelWrapper.text()).toContain('Updated on:')
+    expect(customLabelWrapper.text()).not.toContain('Updated on::')
+    expect(customLabelWrapper.find('[data-icon]').exists()).toBe(false)
+
+    const emptyLabelWrapper = await mountDocsComponent(DocsLastUpdated, {
+      timestamp: '2026-12-10T12:00:00Z',
+      label: '   ',
+    })
+    expect(emptyLabelWrapper.text()).not.toContain(':')
+    expect(emptyLabelWrapper.find('time').exists()).toBe(true)
   })
 
   it('renders DocsPrevNext prev/next cards and hides when empty', async () => {

@@ -139,6 +139,10 @@ describe('@nuxtify/cms/content subpath export', () => {
     const parsedDoc = docSchema.parse({})
     expect(parsedDoc.toc).toBe(true)
     expect(parsedDoc.prevNext).toBe(true)
+    expect(parsedDoc.lastUpdated).toBe(true)
     expect(parsedDoc.draft).toBe(false)
+
+    const parsedDocOptOut = docSchema.parse({ lastUpdated: false })
+    expect(parsedDocOptOut.lastUpdated).toBe(false)
   })
 })

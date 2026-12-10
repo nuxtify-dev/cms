@@ -6,6 +6,7 @@ import {
   buildDocsBreadcrumbs,
   findFirstDocLeaf,
   normalizeDocRoutePath,
+  resolveDocLastUpdated,
   resolveDocNavNode,
   rewriteDocsSurroundings,
   splitDocsNavigation,
@@ -137,6 +138,14 @@ const prevNextEnabled = computed(() =>
   docsConfig.value?.prevNext?.enabled !== false && doc.value?.prevNext !== false,
 )
 
+const lastUpdatedTimestamp = computed(() => resolveDocLastUpdated(doc.value))
+const lastUpdatedLabel = computed(() => docsConfig.value?.lastUpdated?.label ?? 'Last updated')
+const lastUpdatedEnabled = computed(() =>
+  docsConfig.value?.lastUpdated?.enabled !== false
+  && doc.value?.lastUpdated !== false
+  && Boolean(lastUpdatedTimestamp.value),
+)
+
 const tocTitle = computed(() => docsConfig.value?.toc?.title || 'On this page')
 const tocLinks = computed(() => doc.value?.body?.toc?.links || [])
 const tocEnabled = computed(() =>
@@ -236,6 +245,12 @@ useDocSchema({
           <PageContentStyles>
             <ContentRenderer :value="doc" />
           </PageContentStyles>
+
+          <DocsLastUpdated
+            v-if="lastUpdatedEnabled"
+            :timestamp="lastUpdatedTimestamp"
+            :label="lastUpdatedLabel"
+          />
 
           <DocsPrevNext
             v-if="prevNextEnabled"
