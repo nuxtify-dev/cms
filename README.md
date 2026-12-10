@@ -54,27 +54,42 @@ See [Modules & Architecture](https://nuxtify.dev/docs/getting-started/modules) f
 
 ## 🚀 Quick Start
 
-To use this module in a [new](https://nuxt.com/docs/getting-started/installation) or existing Nuxt 4 project:
+### Recommended: Start with Nuxtify Starter
 
-### 1. Install the module
+The preferred way to start a new `@nuxtify/cms` project is the official [**Nuxtify Starter**](https://github.com/nuxtify-dev/starter) template. Click **"Use this template"** on GitHub or scaffold locally with `giget`:
+
+```bash
+npx giget@latest gh:nuxtify-dev/starter my-site
+cd my-site
+npm install
+npm run dev
+```
+
+Nuxtify Starter comes pre-wired with `@nuxtify/cms`, `content.config.ts` schemas, `app/app.config.ts`, `vuetify.config.ts`, `AGENTS.md`, `nuxt-ai-ready` (`/llms.txt`), and ESLint + `mdclint` (`npm run check`). It is **ready to deploy to Cloudflare Workers + NuxtHub D1** out of the box (set `NAME` and `DATABASE_ID`)—and because it is a standard Nuxt project, you can deploy it anywhere (Cloudflare Pages, Vercel, Netlify, Node.js, Docker, or any [Nuxt-supported host](https://nuxt.com/deploy)).
+
+### Existing Nuxt Project
+
+To add `@nuxtify/cms` to an existing Nuxt project:
+
+#### 1. Install the module
 
 ```bash
 npx nuxt module add @nuxtify/cms
 ```
 
-### 2. Configure `nuxt.config.ts`
+#### 2. Configure `nuxt.config.ts`
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ['@nuxtify/cms'],
+  modules: ['@nuxt/content', '@nuxtify/cms'],
   nuxtifyCms: {
     /* module options */
   },
 })
 ```
 
-### 3. Configure content collections
+#### 3. Configure content collections
 
 Import the built-in Zod schemas from `@nuxtify/cms/content` in your `content.config.ts`:
 
@@ -104,11 +119,11 @@ export default defineContentConfig({
 
 Want to add domain-specific collections with full SEO, draft, and scheduled-post sitemap filtering? See [Adding Custom Collections](https://nuxtify.dev/docs/guides/content/collections#adding-custom-collections) and the [Content Schemas Reference](https://nuxtify.dev/docs/reference/schemas-and-utilities/content-schemas) for extending `pageSchema` and merging `createSeoSchema()`.
 
-### 4. Start building
+### Next Steps
 
-- Follow the [Installation](https://nuxtify.dev/docs/getting-started/installation) and [Configuration](https://nuxtify.dev/docs/getting-started/configuration) guides.
+- Follow the [Installation](https://nuxtify.dev/docs/getting-started/installation), [Configuration](https://nuxtify.dev/docs/getting-started/configuration), and [Build with AI](https://nuxtify.dev/docs/getting-started/build-with-ai) guides.
 - Try it in your browser with the [Playgrounds](https://nuxtify.dev/docs/getting-started/playgrounds), or browse [`nuxtify.dev`](https://github.com/nuxtify-dev/nuxtify.dev) as a full production reference.
-- Ship to any Node.js, static, or edge host with the [Deployment Guide](https://nuxtify.dev/docs/guides/production/deployment).
+- Ship to Cloudflare Workers, static hosts, or Node.js with the [Deployment Guide](https://nuxtify.dev/docs/guides/production/deployment).
 
 ## 🔧 Configuration
 
