@@ -29,7 +29,6 @@ export interface TocRailState {
   totalLength: number
   dashLength: number
   dashOffset: number
-  fadeOffset: string
   visible: boolean
   animate: boolean
   direction: 'up' | 'down' | 'none'
@@ -50,7 +49,6 @@ export function createEmptyTocRailState(): TocRailState {
     totalLength: 0,
     dashLength: 0,
     dashOffset: 0,
-    fadeOffset: '70%',
     visible: false,
     animate: false,
     direction: 'none',
@@ -217,11 +215,6 @@ export function computeTocRail(
     }
   }
 
-  const fadeStartY = measured.length > 1 ? Math.max(0, lastMeasured.top - 2) : railBottom
-  const fadeStop = railBottom > 0
-    ? `${Math.min(100, Math.round((fadeStartY / railBottom) * 100))}%`
-    : '100%'
-
   return {
     activeTop: activeItem.top,
     state: {
@@ -231,7 +224,6 @@ export function computeTocRail(
       totalLength,
       dashLength,
       dashOffset: -sStart,
-      fadeOffset: fadeStop,
       visible: true,
       animate: animate && direction !== 'none',
       direction,

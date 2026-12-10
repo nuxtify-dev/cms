@@ -348,12 +348,11 @@ describe('docs & TOC components', () => {
       const activePath = wrapper.find('.page-toc__active-path')
       expect(rail.exists()).toBe(true)
       expect(rail.attributes('height')).toBe('90')
-      const gradientStops = rail.findAll('linearGradient stop')
-      expect(gradientStops).toHaveLength(3)
-      expect(gradientStops[1]?.attributes('offset')).toBe('64%')
-      expect(trackPath.attributes('stroke')).toMatch(/^url\(#toc-rail-fade-/)
-      expect(wrapper.find('.page-toc__list').classes()).toContain('page-toc__list--has-fade')
-      expect(wrapper.find('.page-toc__list').attributes('style')).toContain('--toc-fade-start: 64%')
+      expect(rail.find('linearGradient').exists()).toBe(false)
+      expect(trackPath.exists()).toBe(true)
+      expect(trackPath.attributes('stroke')).toBeUndefined()
+      expect(wrapper.find('.page-toc__list').classes()).toContain('page-toc__list--has-rail')
+      expect(wrapper.find('.page-toc__list').attributes('style')).toBeUndefined()
       expect(activePath.attributes('d')).toContain('L 11 ')
       const dashParts = (activePath.attributes('style') || '').match(/stroke-dasharray:\s*([\d.]+)/)
       expect(Number(dashParts?.[1] || 0)).toBeGreaterThan(30)
@@ -362,7 +361,6 @@ describe('docs & TOC components', () => {
       await wrapper.find('a[href="#usage"]').trigger('click')
       await nextTick()
       expect(wrapper.find('.page-toc__active-path').attributes('data-direction')).toBe('down')
-      expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-fade')
 
       // Intermediate IntersectionObserver crossings do not override clicked section while locked
       expect(observedTargets.length).toBeGreaterThanOrEqual(3)
@@ -402,7 +400,7 @@ describe('docs & TOC components', () => {
     }
   })
 
-  it('hides the TOC rail and bottom fade when inline is enabled', async () => {
+  it('hides the TOC rail when inline is enabled', async () => {
     const wrapper = await mountDocsComponent(PageToc, {
       title: '',
       inline: true,
@@ -448,20 +446,18 @@ describe('docs & TOC components', () => {
     expect(wrapper.find('.page-toc').classes()).toContain('page-toc--inline')
     expect(wrapper.find('.page-toc__rail').exists()).toBe(false)
     expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-rail')
-    expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-fade')
     expect(wrapper.find('.page-toc__list').attributes('style')).toBeUndefined()
     expect(wrapper.find('a[href="#setup"]').classes()).toContain('page-toc__link--active')
 
     await wrapper.setProps({ inline: false })
     await nextTick()
     expect(wrapper.find('.page-toc__rail').exists()).toBe(true)
-    expect(wrapper.find('.page-toc__list').classes()).toContain('page-toc__list--has-fade')
+    expect(wrapper.find('.page-toc__list').classes()).toContain('page-toc__list--has-rail')
 
     await wrapper.setProps({ inline: true })
     await nextTick()
     expect(wrapper.find('.page-toc__rail').exists()).toBe(false)
     expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-rail')
-    expect(wrapper.find('.page-toc__list').classes()).not.toContain('page-toc__list--has-fade')
     expect(wrapper.find('.page-toc__list').attributes('style')).toBeUndefined()
 
     wrapper.unmount()
