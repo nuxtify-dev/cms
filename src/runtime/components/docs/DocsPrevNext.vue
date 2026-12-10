@@ -97,6 +97,7 @@ function getDescription(item: ContentNavigationItem): string {
 
 .docs-prev-next__desc {
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
