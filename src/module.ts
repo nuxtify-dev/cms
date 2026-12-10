@@ -235,7 +235,14 @@ export default defineNuxtModule<ModuleOptions>().with({
     // Components
     addComponentsDir({
       path: resolve('./runtime/components'),
+      ignore: ['mdc/**'],
     })
+    addComponentsDir({
+      path: resolve('./runtime/components/mdc'),
+      pathPrefix: false,
+      prefix: '',
+      global: true,
+    }, { prepend: true })
 
     const runtimeImportDirs = [
       `${resolve('./runtime/composables')}/`,

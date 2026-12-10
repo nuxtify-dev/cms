@@ -56,6 +56,7 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     initialPages: NuxtPage[] = [],
   ) => {
     const pages: NuxtPage[] = [...initialPages]
+    const componentDirs: unknown[] = []
     const afterParseHooks: Array<(ctx: AfterParsePayload) => void> = []
     const pagesResolvedHooks: Array<(pages: NuxtPage[]) => void> = []
     const nuxt: MockNuxt = {
@@ -69,7 +70,10 @@ describe('cms module enabled flags and sitemap exclusions', () => {
         ...customOptions,
       },
       hook: (name: string, cb: (arg: never) => void) => {
-        if (name === 'pages:extend') {
+        if (name === 'components:dirs') {
+          (cb as (dirs: unknown[]) => void)(componentDirs)
+        }
+        else if (name === 'pages:extend') {
           (cb as (pages: NuxtPage[]) => void)(pages)
         }
         else if (name === 'pages:resolved') {
@@ -84,7 +88,7 @@ describe('cms module enabled flags and sitemap exclusions', () => {
       },
       callHook: async () => {},
     }
-    return { nuxt, pages, imports, afterParseHooks, pagesResolvedHooks }
+    return { nuxt, pages, imports, componentDirs, afterParseHooks, pagesResolvedHooks }
   }
 
   it('disables notes and tags by default while enabling all other routes', async () => {
@@ -597,5 +601,42 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     pagesResolvedHooks.forEach(hook => hook(pages3))
     expect(pages3.some(p => p.file?.includes('DynamicSlug.vue'))).toBe(false)
     expect(pages3.some(p => p.name === 'slug' && p.file?.includes('runtime/pages/[...slug].vue'))).toBe(true)
+  })
+
+  it('registers runtime/components/mdc as prepended global unprefixed components and ignores mdc/** in the main dir', async () => {
+    const { nuxt, componentDirs } = createMockNuxt()
+    const existingMdcProseDir = {
+      path: '/node_modules/@nuxtjs/mdc/dist/runtime/components/prose',
+      pathPrefix: false,
+      prefix: '',
+      global: true,
+      priority: 0,
+    }
+    componentDirs.push(existingMdcProseDir)
+
+    await runModule({}, nuxt as unknown as Nuxt)
+
+    const dirs = componentDirs as Array<{
+      path: string
+      ignore?: string[]
+      pathPrefix?: boolean
+      prefix?: string
+      global?: boolean
+      priority?: number
+    }>
+
+    const mdcDirIndex = dirs.findIndex(d => d.path.endsWith('/runtime/components/mdc'))
+    const builtInProseIndex = dirs.indexOf(existingMdcProseDir)
+    const mainDir = dirs.find(d => d.path.endsWith('/runtime/components'))
+
+    expect(mdcDirIndex).toBe(0)
+    expect(mdcDirIndex).toBeLessThan(builtInProseIndex)
+    expect(dirs[mdcDirIndex]).toMatchObject({
+      pathPrefix: false,
+      prefix: '',
+      global: true,
+      priority: 0,
+    })
+    expect(mainDir?.ignore).toContain('mdc/**')
   })
 })
