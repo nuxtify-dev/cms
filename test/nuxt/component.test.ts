@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import PageCard from '../../src/runtime/components/page/PageCard.vue'
 import PageCardSimple from '../../src/runtime/components/page/PageCardSimple.vue'
+import ProseCode from '../../src/runtime/components/mdc/ProseCode.vue'
 
 const createSlotStub = (tag = 'div', className?: string) => defineComponent({
   setup(_, { slots, attrs }) {
@@ -138,5 +139,39 @@ describe('PageCardSimple', () => {
 
     expect(wrapper.find('.v-card-title').text()).toBe('About')
     expect(wrapper.find('.v-card-text').exists()).toBe(false)
+  })
+})
+
+describe('ProseCode', () => {
+  it('renders inline code content with the prose-code class', async () => {
+    const wrapper = await mountSuspended(ProseCode, {
+      slots: {
+        default: () => 'nuxt.config.ts',
+      },
+    })
+
+    const code = wrapper.find('code')
+    expect(code.exists()).toBe(true)
+    expect(code.classes()).toContain('prose-code')
+    expect(code.text()).toBe('nuxt.config.ts')
+  })
+
+  it('merges fallthrough classes and attributes from MDC', async () => {
+    const wrapper = await mountSuspended(ProseCode, {
+      attrs: {
+        'class': 'language-ts custom-inline',
+        'data-testid': 'inline-snippet',
+      },
+      slots: {
+        default: () => 'const x = 1',
+      },
+    })
+
+    const code = wrapper.find('code')
+    expect(code.classes()).toContain('prose-code')
+    expect(code.classes()).toContain('language-ts')
+    expect(code.classes()).toContain('custom-inline')
+    expect(code.attributes('data-testid')).toBe('inline-snippet')
+    expect(code.text()).toBe('const x = 1')
   })
 })
