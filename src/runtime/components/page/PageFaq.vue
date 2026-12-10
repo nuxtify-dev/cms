@@ -43,12 +43,13 @@ if (faqNodes.length > 0) {
         class="mt-4 faq-card"
       >
         <v-expansion-panel-title class="text-h6 py-4">
-          <div class="pr-2">
+          <span class="pr-2">
             <MDC
               :value="item.question"
               unwrap="p"
+              tag="span"
             />
-          </div>
+          </span>
         </v-expansion-panel-title>
 
         <v-expansion-panel-text class="text-body-1">
