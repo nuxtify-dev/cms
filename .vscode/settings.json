@@ -12,6 +12,7 @@
     "vueuse"
   ],
   "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+  "files.eol": "\n",
   "editor.codeActionsOnSave": {
     "source.organizeImports": "never"
   },
