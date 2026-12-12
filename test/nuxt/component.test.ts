@@ -13,7 +13,18 @@ const createSlotStub = (tag = 'div', className?: string) => defineComponent({
 
 const vuetifyCardStubs = {
   'v-col': createSlotStub('div', 'v-col'),
-  'v-card': createSlotStub('div', 'v-card'),
+  'v-card': defineComponent({
+    props: {
+      to: { type: String, default: undefined },
+      href: { type: String, default: undefined },
+    },
+    setup(props, { slots, attrs }) {
+      return () => {
+        const href = props.to ?? props.href
+        return h(href ? 'a' : 'div', { ...attrs, href, class: ['v-card', attrs.class] }, slots.default?.())
+      }
+    },
+  }),
   'v-card-item': createSlotStub('div', 'v-card-item'),
   'v-card-title': createSlotStub('h3', 'v-card-title'),
   'v-card-subtitle': createSlotStub('div', 'v-card-subtitle'),
@@ -139,6 +150,30 @@ describe('PageCardSimple', () => {
 
     expect(wrapper.find('.v-card-title').text()).toBe('About')
     expect(wrapper.find('.v-card-text').exists()).toBe(false)
+  })
+
+  it('renders a non-interactive CTA span without nesting a button inside the card link', async () => {
+    const wrapper = await mountSuspended(PageCardSimple, {
+      props: {
+        to: '/use-cases/saas',
+        title: 'SaaS',
+        buttonText: 'Explore SaaS',
+      },
+      global: {
+        stubs: vuetifyCardStubs,
+      },
+    })
+
+    const card = wrapper.find('a.v-card')
+    expect(card.exists()).toBe(true)
+    expect(card.attributes('href')).toBe('/use-cases/saas')
+    expect(card.find('button').exists()).toBe(false)
+    expect(card.find('.v-btn').exists()).toBe(false)
+
+    const cta = card.find('.v-card-actions > span')
+    expect(cta.exists()).toBe(true)
+    expect(cta.text()).toContain('Explore SaaS')
+    expect(cta.find('[data-icon="mdi-arrow-right"]').exists()).toBe(true)
   })
 })
 

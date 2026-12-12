@@ -30,13 +30,14 @@ withDefaults(defineProps<{
     </v-card-text>
 
     <v-card-actions class="mt-auto">
-      <v-btn
-        variant="text"
-        color="secondary"
-        append-icon="mdi-arrow-right"
-      >
+      <span class="d-inline-flex align-center ga-2 px-2 text-button text-secondary">
         {{ buttonText }}
-      </v-btn>
+        <v-icon
+          icon="mdi-arrow-right"
+          size="small"
+          aria-hidden="true"
+        />
+      </span>
     </v-card-actions>
   </v-card>
 </template>

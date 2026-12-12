@@ -235,7 +235,7 @@ useDocSchema({
           />
         </aside>
 
-        <main class="docs-main-col">
+        <article class="docs-main-col">
           <DocsTitle
             :title="doc.title"
             :description="doc.description"
@@ -257,7 +257,7 @@ useDocSchema({
             :prev="prevNext[0]"
             :next="prevNext[1]"
           />
-        </main>
+        </article>
 
         <aside
           v-if="hasDesktopToc"
