@@ -84,7 +84,7 @@
   "dependencies": {
     "@nuxt/content": "^3.17.0",
     "@nuxt/kit": "^4.4.6",
-    "@nuxtify/pages": "^0.8.1",
+    "@nuxtify/pages": "^0.9.0",
     "@nuxtjs/seo": "^5.3.16",
     "better-sqlite3": "^13.2.0",
     "defu": "^6.1.7",
