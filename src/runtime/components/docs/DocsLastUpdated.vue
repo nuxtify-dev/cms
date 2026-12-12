@@ -37,7 +37,7 @@ const formattedLabel = computed(() => {
       aria-hidden="true"
     />
     <span>
-      <template v-if="formattedLabel">{{ formattedLabel }} </template>
+      <template v-if="formattedLabel">{{ formattedLabel }}&nbsp;</template>
       <NuxtTime
         :datetime="validTimestamp"
         year="numeric"
