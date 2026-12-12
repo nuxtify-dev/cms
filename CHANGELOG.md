@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.5.0
+
+[compare changes](https://github.com/nuxtify-dev/cms/compare/v0.4.3...v0.5.0)
+
+### 🩹 Fixes
+
+- **ui:** Docs last updated ([78fef01](https://github.com/nuxtify-dev/cms/commit/78fef01))
+- Html validation issues ([b243dc3](https://github.com/nuxtify-dev/cms/commit/b243dc3))
+
+### 💅 Refactors
+
+- ⚠️  Augment NuxtifyConfig schema and drop useNuxtifyConfig override ([8ffd002](https://github.com/nuxtify-dev/cms/commit/8ffd002))
+
+### 📖 Documentation
+
+- Add Nuxtify starter installation method ([f09c76d](https://github.com/nuxtify-dev/cms/commit/f09c76d))
+
+### 🏡 Chore
+
+- Normalize line endings to LF ([04e5142](https://github.com/nuxtify-dev/cms/commit/04e5142))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️  Augment NuxtifyConfig schema and drop useNuxtifyConfig override ([8ffd002](https://github.com/nuxtify-dev/cms/commit/8ffd002))
+
 ## v0.4.3
 
 [compare changes](https://github.com/nuxtify-dev/cms/compare/v0.4.2...v0.4.3)
