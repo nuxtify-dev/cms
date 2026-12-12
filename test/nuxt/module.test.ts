@@ -33,6 +33,11 @@ interface MockImport {
   priority?: number
 }
 
+interface MockNitroTypesOptions {
+  references: Array<{ path?: string, types?: string }>
+  declarations: string[]
+}
+
 interface AfterParsePayload {
   collection: { name: string }
   content: Record<string, unknown>
@@ -59,6 +64,10 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     const componentDirs: unknown[] = []
     const afterParseHooks: Array<(ctx: AfterParsePayload) => void> = []
     const pagesResolvedHooks: Array<(pages: NuxtPage[]) => void> = []
+    const nitroTypes: MockNitroTypesOptions = {
+      references: [],
+      declarations: [],
+    }
     const nuxt: MockNuxt = {
       version: '4.0.0',
       options: {
@@ -85,10 +94,13 @@ describe('cms module enabled flags and sitemap exclusions', () => {
         else if (name === 'content:file:afterParse') {
           afterParseHooks.push(cb as (ctx: AfterParsePayload) => void)
         }
+        else if (name === 'nitro:prepare:types') {
+          (cb as (options: MockNitroTypesOptions) => void)(nitroTypes)
+        }
       },
       callHook: async () => {},
     }
-    return { nuxt, pages, imports, componentDirs, afterParseHooks, pagesResolvedHooks }
+    return { nuxt, pages, imports, componentDirs, afterParseHooks, pagesResolvedHooks, nitroTypes }
   }
 
   it('disables notes and tags by default while enabling all other routes', async () => {
@@ -289,14 +301,12 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     expect(pageNames).not.toContain('tags-slug')
   })
 
-  it('overrides useNuxtifyConfig imports from @nuxtify/core and @nuxtify/pages', async () => {
+  it('preserves core useNuxtifyConfig import and registers nitro types', async () => {
     const imports: MockImport[] = [
-      { name: 'useNuxtifyConfig', from: '@nuxtify/core/dist/runtime/composables/nuxtify' },
-      { name: 'useNuxtifyConfig', from: '@nuxtify/pages/dist/runtime/composables/nuxtify' },
-      { name: 'useNuxtifyConfig', from: '/src/runtime/composables/nuxtify' },
-      { name: 'useDialog', from: '@nuxtify/core/dist/runtime/composables/dialog' },
+      { name: 'useNuxtifyConfig', from: '@nuxtify/core/dist/runtime/composables/nuxtify', priority: -30 },
+      { name: 'useDialog', from: '@nuxtify/core/dist/runtime/composables/dialog', priority: -30 },
     ]
-    const { nuxt } = createMockNuxt({}, imports)
+    const { nuxt, nitroTypes } = createMockNuxt({}, imports)
 
     await runModule({
       email: {
@@ -321,8 +331,13 @@ describe('cms module enabled flags and sitemap exclusions', () => {
     }, nuxt as unknown as Nuxt)
 
     expect(imports).toEqual([
-      { name: 'useNuxtifyConfig', from: '/src/runtime/composables/nuxtify' },
-      { name: 'useDialog', from: '@nuxtify/core/dist/runtime/composables/dialog' },
+      { name: 'useNuxtifyConfig', from: '@nuxtify/core/dist/runtime/composables/nuxtify', priority: -30 },
+      { name: 'useDialog', from: '@nuxtify/core/dist/runtime/composables/dialog', priority: -30 },
+    ])
+    expect(nitroTypes.references).toEqual([
+      expect.objectContaining({
+        path: expect.stringMatching(/(?:types\.d\.mts|module\.ts)$/),
+      }),
     ])
   })
 

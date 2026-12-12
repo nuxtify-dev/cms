@@ -2,10 +2,10 @@ import {
   buildArticleSchemaNodes,
   type ArticleSchemaOptions,
 } from '../utils/seo'
-import { useNuxtifyConfig } from './nuxtify'
 import {
   defineArticle,
   defineBreadcrumb,
+  useAppConfig,
   useSchemaOrg,
   useSiteConfig,
 } from '#imports'
@@ -17,7 +17,7 @@ export type UseArticleSchemaOptions = ArticleSchemaOptions
  * module and SiteConfig defaults.
  */
 export function useArticleSchema(options: UseArticleSchemaOptions) {
-  const nuxtifyConfig = useNuxtifyConfig()
+  const nuxtifyConfig = useAppConfig().nuxtify
   const siteConfig = useSiteConfig()
 
   const nodes = buildArticleSchemaNodes(

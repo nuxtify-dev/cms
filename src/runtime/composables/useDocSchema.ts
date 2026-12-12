@@ -3,10 +3,10 @@ import {
   buildDocSchemaNodes,
   type DocSchemaOptions,
 } from '../utils/seo'
-import { useNuxtifyConfig } from './nuxtify'
 import {
   defineArticle,
   defineBreadcrumb,
+  useAppConfig,
   useSchemaOrg,
 } from '#imports'
 
@@ -17,7 +17,7 @@ export type UseDocSchemaOptions = DocSchemaOptions
  * for documentation pages using runtime module defaults.
  */
 export function useDocSchema(options: UseDocSchemaOptions) {
-  const nuxtifyConfig = useNuxtifyConfig()
+  const nuxtifyConfig = useAppConfig().nuxtify
 
   const nodes = computed(() =>
     buildDocSchemaNodes(

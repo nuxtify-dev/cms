@@ -1,3 +1,4 @@
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Article, Contributor, Doc } from '../../src/types/content'
 import {
@@ -24,15 +25,15 @@ vi.mock('../../src/runtime/composables/usePublicCollection', () => ({
   usePublicCollection: mockUsePublicCollection,
 }))
 
-vi.mock('../../src/runtime/composables/nuxtify', () => ({
-  useNuxtifyConfig: () => ({
+mockNuxtImport('useAppConfig', () => () => ({
+  nuxtify: {
     content: {
       contributors: {
         routePrefix: '/team',
         enabled: true,
       },
     },
-  }),
+  },
 }))
 
 const createMockArticle = (overrides: Partial<Article> = {}): Article => ({

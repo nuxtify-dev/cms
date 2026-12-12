@@ -1,11 +1,10 @@
 import { toValue, type MaybeRefOrGetter } from 'vue'
 import { normalizePrefix } from '../utils/routes'
-import { useNuxtifyConfig } from './nuxtify'
 import { usePublicCollection } from './usePublicCollection'
-import { useAsyncData } from '#imports'
+import { useAppConfig, useAsyncData } from '#imports'
 
 export const useContributor = (slug: MaybeRefOrGetter<string | undefined>) => {
-  const nuxtifyConfig = useNuxtifyConfig()
+  const nuxtifyConfig = useAppConfig().nuxtify
   const contributorsPrefix = normalizePrefix(nuxtifyConfig.content?.contributors?.routePrefix, '/contributors')
   const authorSlug = toValue(slug)
 

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import {
   addComponentsDir,
   addImportsDir,
@@ -6,6 +7,7 @@ import {
   defineNuxtModule,
   extendPages,
 } from '@nuxt/kit'
+import type { NuxtifyConfig, NuxtifyContentConfig, NuxtifyEmailConfig } from '@nuxt/schema'
 import { defu } from 'defu'
 import { name, version } from '../package.json'
 import { applyContentSitemapMeta, normalizePrefix } from './runtime/utils/routes'
@@ -13,9 +15,66 @@ import { DEFAULT_SCHEDULED_COLLECTIONS } from './runtime/utils/scheduling'
 import { removeNuxtifyPagesDynamicSlug, unshiftPageIfMissing } from './utils/pages'
 
 // Types
-import type { ModuleOptions } from './types/module'
+import type { ContentOptions, ModuleOptions, ResolvedContentConfig } from './types/module'
 
-export type { ArticleSchemaType, CmsModuleOptions, Link, ModuleOptions, NavigationItem, PageModuleOptions, TitledLinks } from './types/module'
+export type {
+  ArticlesContentOptions,
+  ArticleSchemaType,
+  CmsEmailOptions,
+  CmsModuleOptions,
+  ContentOptions,
+  ContentReadTimeOptions,
+  ContentTocOptions,
+  ContributorsContentOptions,
+  DocsContentOptions,
+  DocsLastUpdatedOptions,
+  DocsPrevNextOptions,
+  Link,
+  ModuleOptions,
+  NavigationItem,
+  NotesContentOptions,
+  PageModuleOptions,
+  ResolvedArticlesContentConfig,
+  ResolvedContentConfig,
+  ResolvedDocsContentConfig,
+  TagsContentOptions,
+  TitledLinks,
+  TopicsContentOptions,
+} from './types/module'
+export type {
+  NuxtifyConfig,
+  NuxtifyConfigInput,
+  NuxtifyContentConfig,
+  NuxtifyContentOptions,
+  NuxtifyEmailConfig,
+  NuxtifyEmailOptions,
+} from '@nuxt/schema'
+
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+declare module '@nuxt/schema' {
+  /** Augmentable content input shape (for `app.config.ts` / `defineAppConfig`). */
+  interface NuxtifyContentOptions extends ContentOptions {}
+
+  interface NuxtifyEmailOptions {
+    reply?: string
+  }
+
+  interface NuxtifyConfigInput {
+    content?: NuxtifyContentOptions
+  }
+
+  /** Augmentable resolved runtime content shape. */
+  interface NuxtifyContentConfig extends ResolvedContentConfig {}
+
+  interface NuxtifyEmailConfig {
+    reply: string
+  }
+
+  interface NuxtifyConfig {
+    content: NuxtifyContentConfig
+  }
+}
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export default defineNuxtModule<ModuleOptions>().with({
   meta: {
@@ -28,7 +87,7 @@ export default defineNuxtModule<ModuleOptions>().with({
   },
   moduleDependencies: {
     '@nuxtify/pages': {
-      version: '>=0.8.0',
+      version: '>=0.9.0',
     },
     '@nuxtjs/seo': {
       version: '>=5.1.3',
@@ -116,6 +175,11 @@ export default defineNuxtModule<ModuleOptions>().with({
         },
       },
     },
+  } satisfies {
+    email: Pick<NuxtifyEmailConfig, 'reply'>
+    content: Omit<NuxtifyContentConfig, 'scheduledCollections'> & {
+      scheduledCollections: string[] | undefined
+    }
   },
   setup(_options, _nuxt) {
     const { resolve } = createResolver(import.meta.url)
@@ -134,7 +198,7 @@ export default defineNuxtModule<ModuleOptions>().with({
     const docsEnabled = _options.content?.docs?.enabled !== false
 
     // Resolve scheduledCollections without `defu` concatenating arrays, so explicit `[]` or custom lists replace defaults cleanly
-    const existingAppScheduled = (_nuxt.options.appConfig.nuxtify as ModuleOptions | undefined)?.content?.scheduledCollections
+    const existingAppScheduled = _nuxt.options.appConfig.nuxtify?.content?.scheduledCollections
     const scheduledCollections = Array.isArray(existingAppScheduled)
       ? existingAppScheduled
       : Array.isArray(_options.content?.scheduledCollections)
@@ -179,11 +243,17 @@ export default defineNuxtModule<ModuleOptions>().with({
           },
         },
       },
-    ) as ModuleOptions
-    if (appNuxtifyConfig.content) {
-      appNuxtifyConfig.content.scheduledCollections = scheduledCollections
-    }
+    ) as NuxtifyConfig
+    appNuxtifyConfig.content.scheduledCollections = scheduledCollections
     _nuxt.options.appConfig.nuxtify = appNuxtifyConfig
+
+    // Ensure Nitro server TypeScript project loads @nuxtify/cms's NuxtifyConfig augmentations
+    const moduleTypesPath = existsSync(resolve('./types.d.mts'))
+      ? resolve('./types.d.mts')
+      : resolve('./module.ts')
+    _nuxt.hook('nitro:prepare:types', ({ references }) => {
+      references.push({ path: moduleTypesPath })
+    })
 
     // Exclude disabled routes from sitemap
     const sitemapExcludes: string[] = []
@@ -259,21 +329,9 @@ export default defineNuxtModule<ModuleOptions>().with({
     // Utils
     addImportsDir(resolve('./runtime/utils'))
 
-    // Lower module import priority so layers and host app overrides always win,
-    // and override useNuxtifyConfig from older @nuxtify/core and @nuxtify/pages versions
+    // Lower module import priority so layers and host app overrides always win
     _nuxt.hook('imports:extend', (imports) => {
-      for (let i = imports.length - 1; i >= 0; i--) {
-        const imp = imports[i]
-        if (!imp) continue
-
-        if (
-          (imp.as || imp.name) === 'useNuxtifyConfig'
-          && (imp.from.includes('@nuxtify/core') || imp.from.includes('@nuxtify/pages'))
-        ) {
-          imports.splice(i, 1)
-          continue
-        }
-
+      for (const imp of imports) {
         if (runtimeImportDirs.some(dir => imp.from.startsWith(dir))) {
           imp.priority = -10
         }

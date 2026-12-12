@@ -1,2 +1,21 @@
 export type { Link, NavigationItem, PageModuleOptions, TitledLinks } from '@nuxtify/pages'
-export type { ArticleSchemaType, CmsModuleOptions, ModuleOptions } from '../runtime/types/module'
+export type {
+  ArticlesContentOptions,
+  ArticleSchemaType,
+  CmsEmailOptions,
+  CmsModuleOptions,
+  ContentOptions,
+  ContentReadTimeOptions,
+  ContentTocOptions,
+  ContributorsContentOptions,
+  DocsContentOptions,
+  DocsLastUpdatedOptions,
+  DocsPrevNextOptions,
+  ModuleOptions,
+  NotesContentOptions,
+  ResolvedArticlesContentConfig,
+  ResolvedContentConfig,
+  ResolvedDocsContentConfig,
+  TagsContentOptions,
+  TopicsContentOptions,
+} from '../runtime/types/module'
